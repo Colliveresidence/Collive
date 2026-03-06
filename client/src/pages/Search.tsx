@@ -4,157 +4,263 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
-import { Search as SearchIcon, MapPin, Filter, GraduationCap, Building, Star, ChevronDown } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Search as SearchIcon, 
+  MapPin, 
+  Filter, 
+  GraduationCap, 
+  Star, 
+  ChevronDown, 
+  Map as MapIcon, 
+  LayoutGrid,
+  Wifi,
+  Wind,
+  CheckCircle2
+} from "lucide-react";
 import prop1 from "../assets/property-1_1.jpg";
 import prop2 from "../assets/property-1_2.jpg";
 import prop3 from "../assets/property-1_3.jpg";
 import prop4 from "../assets/property-1_4.jpg";
 
-// Mock data
+// Mock data with per week pricing and more details
 const mockListings = [
-  { id: 1, title: "Modern Studio near Campus", location: "Eixample, Barcelona", price: 850, type: "Entire Studio", rating: 4.8, distance: "10 min walk", img: prop1, tags: ["WiFi", "Furnished"] },
-  { id: 2, title: "Cozy Room in Shared Apartment", location: "Mitte, Berlin", price: 550, type: "Private Room", rating: 4.5, distance: "15 min transit", img: prop2, tags: ["Bills Inc.", "Balcony"] },
-  { id: 3, title: "Student Residence Hall", location: "Zuid, Amsterdam", price: 720, type: "Dormitory", rating: 4.2, distance: "5 min walk", img: prop3, tags: ["Gym", "Study Room"] },
-  { id: 4, title: "Sunny Room with Ensuite", location: "Gracia, Barcelona", price: 600, type: "Private Room", rating: 4.9, distance: "20 min transit", img: prop4, tags: ["AC", "Furnished"] },
-  { id: 5, title: "Premium Student Studio", location: "Kreuzberg, Berlin", price: 950, type: "Entire Studio", rating: 5.0, distance: "12 min walk", img: prop1, tags: ["Fast WiFi", "Weekly Cleaning"] },
-  { id: 6, title: "Budget Friendly Dorm", location: "Oost, Amsterdam", price: 450, type: "Shared Room", rating: 4.0, distance: "25 min bike", img: prop2, tags: ["Social Events", "Bills Inc."] },
+  { id: 1, title: "Modern Studio near Campus", city: "Barcelona", priceWeek: 215, type: "Entire Studio", rating: 4.8, distance: "0.5 km", img: prop1, tags: ["WiFi", "AC"], lat: 41.3851, lng: 2.1734 },
+  { id: 2, title: "Cozy Room in Shared Apartment", city: "Berlin", priceWeek: 140, type: "Private Room", rating: 4.5, distance: "1.2 km", img: prop2, tags: ["Bills Inc.", "Balcony"], lat: 52.5200, lng: 13.4050 },
+  { id: 3, title: "Student Residence Hall", city: "Amsterdam", priceWeek: 180, type: "Dormitory", rating: 4.2, distance: "0.3 km", img: prop3, tags: ["Gym", "Study Room"], lat: 52.3676, lng: 4.9041 },
+  { id: 4, title: "Sunny Room with Ensuite", city: "Barcelona", priceWeek: 150, type: "Private Room", rating: 4.9, distance: "2.0 km", img: prop4, tags: ["AC", "Furnished"], lat: 41.4036, lng: 2.1744 },
+  { id: 5, title: "Premium Student Studio", city: "Berlin", priceWeek: 240, type: "Entire Studio", rating: 5.0, distance: "0.8 km", img: prop1, tags: ["Fast WiFi", "Cleaning"], lat: 52.4910, lng: 13.4310 },
+  { id: 6, title: "Budget Friendly Dorm", city: "Amsterdam", priceWeek: 115, type: "Shared Room", rating: 4.0, distance: "3.5 km", img: prop2, tags: ["Social", "Bills Inc."], lat: 52.3500, lng: 4.9500 },
 ];
 
 export default function Search() {
   const [, setLocation] = useLocation();
-  const [priceRange, setPriceRange] = useState([200, 1500]);
+  const [priceRange, setPriceRange] = useState([50, 500]);
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   
   return (
-    <div className="container mx-auto px-4 py-8 flex flex-col md:flex-row gap-8">
-      {/* Sidebar Filters */}
-      <div className="w-full md:w-64 flex-shrink-0 space-y-6">
-        <div>
-          <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Filter className="h-5 w-5" /> Filters</h3>
-          
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-semibold mb-2 block">Location / University</label>
-              <div className="relative">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search..." className="pl-9" />
-              </div>
-            </div>
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Sub-header with Quick Filters */}
+      <div className="sticky top-16 z-40 w-full border-b bg-background/95 backdrop-blur px-4 py-3">
+        <div className="container mx-auto flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap">
+              City <ChevronDown className="h-3 w-3" />
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap">
+              Price <ChevronDown className="h-3 w-3" />
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap">
+              Room Type <ChevronDown className="h-3 w-3" />
+            </Button>
+            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap">
+              Amenities <ChevronDown className="h-3 w-3" />
+            </Button>
+            <div className="h-4 w-px bg-border mx-1 hidden md:block" />
+            <Button variant="outline" size="sm" className="rounded-full gap-2 hidden md:flex">
+              <Filter className="h-3 w-3" /> Filters
+            </Button>
+          </div>
 
-            <div className="border-t pt-4">
-              <label className="text-sm font-semibold mb-4 block flex justify-between">
-                <span>Price Range</span>
-                <span className="text-primary">€{priceRange[0]} - €{priceRange[1]}</span>
-              </label>
-              <Slider 
-                defaultValue={[200, 1500]} 
-                max={2000} 
-                step={50} 
-                value={priceRange}
-                onValueChange={setPriceRange}
-                className="my-4"
-              />
-            </div>
-
-            <div className="border-t pt-4">
-              <label className="text-sm font-semibold mb-3 block">Property Type</label>
-              <div className="space-y-2">
-                {['Private Room', 'Entire Studio', 'Shared Room', 'Student Dorm'].map(type => (
-                  <div key={type} className="flex items-center space-x-2">
-                    <Checkbox id={`type-${type}`} />
-                    <label htmlFor={`type-${type}`} className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                      {type}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t pt-4">
-              <label className="text-sm font-semibold mb-3 block">Amenities</label>
-              <div className="space-y-2">
-                {['Furnished', 'Bills Included', 'WiFi', 'Washing Machine', 'AC/Heating'].map(amenity => (
-                  <div key={amenity} className="flex items-center space-x-2">
-                    <Checkbox id={`amenity-${amenity}`} />
-                    <label htmlFor={`amenity-${amenity}`} className="text-sm leading-none">
-                      {amenity}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <Button className="w-full mt-4">Apply Filters</Button>
+          <div className="flex items-center bg-muted rounded-lg p-1">
+            <Button 
+              variant={viewMode === 'grid' ? 'secondary' : 'ghost'} 
+              size="sm" 
+              className="h-8 gap-2 rounded-md"
+              onClick={() => setViewMode('grid')}
+            >
+              <LayoutGrid className="h-4 w-4" /> Grid
+            </Button>
+            <Button 
+              variant={viewMode === 'map' ? 'secondary' : 'ghost'} 
+              size="sm" 
+              className="h-8 gap-2 rounded-md"
+              onClick={() => setViewMode('map')}
+            >
+              <MapIcon className="h-4 w-4" /> Map
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Main Content - Results */}
-      <div className="flex-1">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold font-display">Student Accommodations</h1>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Sort by:</span>
-            <Button variant="outline" size="sm" className="gap-2">Recommended <ChevronDown className="h-4 w-4" /></Button>
-          </div>
-        </div>
+      <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row gap-8 flex-1">
+        {/* Sidebar Filters - Desktop Only */}
+        <aside className="hidden md:block w-72 flex-shrink-0 space-y-8 h-fit sticky top-36">
+          <section>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Location</h3>
+            <div className="relative">
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search city or university..." className="pl-9 rounded-xl" />
+            </div>
+          </section>
 
-        <p className="text-muted-foreground mb-6">{mockListings.length} properties found matching your criteria</p>
+          <section>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">Price per week</h3>
+              <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-full">€{priceRange[0]} - €{priceRange[1]}</span>
+            </div>
+            <Slider 
+              defaultValue={[50, 500]} 
+              max={1000} 
+              step={10} 
+              value={priceRange}
+              onValueChange={setPriceRange}
+              className="my-6"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground font-medium uppercase">
+              <span>Min €50</span>
+              <span>Max €1000</span>
+            </div>
+          </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {mockListings.map(prop => (
-            <div key={prop.id} className="bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-lg transition-all group flex flex-col sm:flex-row cursor-pointer" onClick={() => setLocation(`/property/${prop.id}`)}>
-              <div className="relative w-full sm:w-2/5 aspect-[4/3] sm:aspect-auto">
-                <img src={prop.img} alt={prop.title} className="w-full h-full object-cover" />
-                <div className="absolute top-2 left-2 bg-primary text-primary-foreground px-2 py-1 rounded-md text-[10px] font-semibold">
-                  {prop.type}
+          <section>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Room Type</h3>
+            <div className="space-y-3">
+              {['Private Room', 'Entire Studio', 'Shared Room', 'Student Dorm'].map(type => (
+                <label key={type} className="flex items-center gap-3 cursor-pointer group">
+                  <Checkbox id={`type-${type}`} className="rounded-md" />
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{type}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Distance to University</h3>
+            <div className="space-y-3">
+              {['< 500m', '< 1km', '< 2km', '5km+'].map(dist => (
+                <label key={dist} className="flex items-center gap-3 cursor-pointer group">
+                  <Checkbox id={`dist-${dist}`} className="rounded-md" />
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{dist}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Popular Amenities</h3>
+            <div className="space-y-3">
+              {[
+                { label: 'WiFi', icon: <Wifi className="h-4 w-4" /> },
+                { label: 'AC', icon: <Wind className="h-4 w-4" /> },
+                { label: 'Bills Inc.', icon: <CheckCircle2 className="h-4 w-4" /> }
+              ].map(amenity => (
+                <label key={amenity.label} className="flex items-center gap-3 cursor-pointer group">
+                  <Checkbox id={`amenity-${amenity.label}`} className="rounded-md" />
+                  <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">{amenity.icon}</span>
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{amenity.label}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </section>
+        </aside>
+
+        {/* Main Content */}
+        <div className="flex-1">
+          {viewMode === 'grid' ? (
+            <div className="space-y-6">
+              <div className="flex justify-between items-end">
+                <div>
+                  <h1 className="text-2xl font-bold font-display tracking-tight">Stay in Barcelona</h1>
+                  <p className="text-muted-foreground text-sm">{mockListings.length} results found for your search</p>
+                </div>
+                <div className="hidden md:flex items-center gap-2 text-sm font-medium">
+                  <span className="text-muted-foreground">Sort by:</span>
+                  <button className="flex items-center gap-1 text-primary hover:underline">
+                    Recommended <ChevronDown className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
-              <div className="p-4 flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start mb-1">
-                    <h3 className="font-bold text-base line-clamp-1 flex-1 pr-2">{prop.title}</h3>
-                    <div className="flex items-center text-sm font-bold text-orange-500">
-                      <Star className="h-3 w-3 fill-current mr-1" /> {prop.rating}
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                {mockListings.map(prop => (
+                  <div 
+                    key={prop.id} 
+                    className="bg-card rounded-3xl overflow-hidden border border-border/50 shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer" 
+                    onClick={() => setLocation(`/property/${prop.id}`)}
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img 
+                        src={prop.img} 
+                        alt={prop.title} 
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                      />
+                      <div className="absolute top-4 left-4 flex gap-2">
+                        <Badge className="bg-white/90 backdrop-blur-md text-foreground hover:bg-white/90 border-none shadow-sm font-bold text-[10px] uppercase">
+                          {prop.type}
+                        </Badge>
+                      </div>
+                      <div className="absolute bottom-4 left-4">
+                        <div className="bg-black/40 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1.5 text-white text-xs font-bold border border-white/20">
+                          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          {prop.rating}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="p-5">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-lg font-display tracking-tight leading-tight line-clamp-1">{prop.title}</h3>
+                      </div>
+                      
+                      <div className="flex items-center gap-3 text-sm text-muted-foreground mb-4">
+                        <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {prop.city}</span>
+                        <span className="w-1 h-1 rounded-full bg-border" />
+                        <span className="flex items-center gap-1 font-medium text-foreground"><GraduationCap className="h-3.5 w-3.5 text-primary" /> {prop.distance}</span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 mb-5">
+                        {prop.tags.map(tag => (
+                          <span key={tag} className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-muted rounded-md text-muted-foreground">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      
+                      <div className="pt-4 border-t border-border/50 flex justify-between items-center">
+                        <div className="flex flex-col">
+                          <span className="text-2xl font-black text-primary">€{prop.priceWeek}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">per week</span>
+                        </div>
+                        <Button className="rounded-xl font-bold px-6 shadow-md shadow-primary/20">
+                          Details
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-muted-foreground text-xs flex items-center gap-1 mb-3">
-                    <MapPin className="h-3 w-3" /> {prop.location}
-                  </p>
-                  
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mb-3">
-                    <GraduationCap className="h-3 w-3" /> {prop.distance} to Uni
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-1 mb-2">
-                    {prop.tags.map(tag => (
-                      <span key={tag} className="bg-muted px-2 py-0.5 rounded text-[10px] font-medium text-muted-foreground">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                
-                <div className="pt-3 border-t border-border mt-auto flex justify-between items-end">
-                  <div>
-                    <span className="text-lg font-bold text-primary">€{prop.price}</span>
-                    <span className="text-xs text-muted-foreground">/mo</span>
-                  </div>
-                  <Button size="sm" className="h-8">View</Button>
-                </div>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-        
-        {/* Pagination placeholder */}
-        <div className="flex justify-center mt-10">
-          <div className="flex gap-2">
-            <Button variant="outline" size="icon" disabled>&lt;</Button>
-            <Button variant="default" size="icon">1</Button>
-            <Button variant="outline" size="icon">2</Button>
-            <Button variant="outline" size="icon">3</Button>
-            <Button variant="outline" size="icon">&gt;</Button>
-          </div>
+          ) : (
+            /* Map View Placeholder */
+            <div className="relative w-full h-[calc(100vh-250px)] rounded-3xl overflow-hidden bg-muted border border-border/50 shadow-inner">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-background/40 via-muted to-muted">
+                <div className="bg-background/80 backdrop-blur-xl p-8 rounded-3xl shadow-2xl border border-white/20 max-w-md">
+                  <div className="bg-primary/10 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary">
+                    <MapIcon className="h-8 w-8" />
+                  </div>
+                  <h2 className="text-2xl font-bold mb-4 font-display">Interactive Map</h2>
+                  <p className="text-muted-foreground mb-6">
+                    Visualize all {mockListings.length} properties in Barcelona to find the perfect location relative to your campus.
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {mockListings.map(p => (
+                      <div key={p.id} className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white shadow-lg animate-pulse" style={{ animationDelay: `${p.id * 200}ms` }}>
+                        €{p.priceWeek}
+                      </div>
+                    ))}
+                  </div>
+                  <Button className="mt-8 w-full font-bold py-6 rounded-2xl">Load Map Data</Button>
+                </div>
+              </div>
+              
+              {/* Fake Map Elements */}
+              <div className="absolute top-1/4 left-1/3 w-12 h-12 bg-primary rounded-full opacity-20 animate-ping" />
+              <div className="absolute top-2/3 right-1/4 w-8 h-8 bg-secondary rounded-full opacity-20 animate-ping" />
+            </div>
+          )}
         </div>
       </div>
     </div>
