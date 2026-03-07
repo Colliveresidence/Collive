@@ -11,6 +11,7 @@ import { eq, ilike, or, desc, sql } from "drizzle-orm";
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
+  updateUserProfile(id: string, data: { firstName?: string; lastName?: string }): Promise<User | undefined>;
 
   getProperties(filters?: { city?: string; search?: string }): Promise<Property[]>;
   getProperty(id: string): Promise<Property | undefined>;
@@ -37,6 +38,14 @@ export class DatabaseStorage implements IStorage {
 
   async getAllUsers(): Promise<User[]> {
     return db.select().from(users);
+  }
+
+  async updateUserProfile(id: string, data: { firstName?: string; lastName?: string }): Promise<User | undefined> {
+    const [updated] = await db.update(users).set({
+      ...data,
+      updatedAt: new Date(),
+    }).where(eq(users.id, id)).returning();
+    return updated;
   }
 
   async getProperties(filters?: { city?: string; search?: string }): Promise<Property[]> {

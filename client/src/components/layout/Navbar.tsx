@@ -71,10 +71,7 @@ export function Navbar() {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/student" className="w-full cursor-pointer">My Bookings</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin" className="w-full cursor-pointer">Admin Panel</Link>
+                    <Link href="/dashboard" className="w-full cursor-pointer">My Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
@@ -109,7 +106,7 @@ export function Navbar() {
               ) : (
                 <>
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/student" className="w-full cursor-pointer">My Bookings</Link>
+                    <Link href="/dashboard" className="w-full cursor-pointer">My Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <a href="/api/logout" className="w-full cursor-pointer text-red-600">

@@ -59,10 +59,14 @@ shared/
 - `GET /api/admin/stats` - Admin dashboard stats
 - `GET /api/users` - List all users
 
+## API Routes (additional)
+- `PATCH /api/auth/profile` - Update user profile (firstName, lastName) — requires auth
+- `GET /api/my/bookings` - Get current user's bookings — requires auth
+
 ## Pages
 1. `/` - Homepage with hero, city cards, featured properties from DB
 2. `/search` - Search/filter properties from DB with sidebar filters
 3. `/property/:id` - Property details with booking form (creates real bookings)
-4. `/dashboard/student` - Student booking management
+4. `/dashboard` - User dashboard (requires auth) with tabs: My Bookings, Messages, Payment, Settings/Edit Profile
 5. `/dashboard/owner` - Owner property management
 6. `/admin` - Admin panel with live stats from DB

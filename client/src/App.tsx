@@ -20,6 +20,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/search" component={Search} />
       <Route path="/property/:id" component={PropertyDetails} />
+      <Route path="/dashboard" component={StudentDashboard} />
       <Route path="/dashboard/student" component={StudentDashboard} />
       <Route path="/dashboard/owner" component={OwnerDashboard} />
       <Route path="/admin" component={AdminPanel} />

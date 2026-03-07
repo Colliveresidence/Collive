@@ -37,10 +37,12 @@ export const api = {
   getProperty: (id: string) => fetchJson<Property>(`/properties/${id}`),
   createProperty: (data: unknown) => postJson<Property>("/properties", data),
   getBookings: () => fetchJson<Booking[]>("/bookings"),
+  getMyBookings: () => fetchJson<Booking[]>("/my/bookings"),
   createBooking: (data: unknown) => postJson<Booking>("/bookings", data),
   updateBookingStatus: (id: string, status: string) => patchJson<Booking>(`/bookings/${id}/status`, { status }),
   getReviews: (propertyId: string) => fetchJson<any[]>(`/properties/${propertyId}/reviews`),
   createReview: (data: unknown) => postJson<any>("/reviews", data),
   getStats: () => fetchJson<{ users: number; properties: number; bookings: number; revenue: number }>("/admin/stats"),
   getUsers: () => fetchJson<any[]>("/users"),
+  updateProfile: (data: { firstName?: string; lastName?: string }) => patchJson<any>("/auth/profile", data),
 };

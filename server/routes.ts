@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPropertySchema, insertBookingSchema, insertReviewSchema } from "@shared/schema";
+import { isAuthenticated } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -77,6 +78,26 @@ export async function registerRoutes(
   app.get("/api/users", async (_req, res) => {
     const users = await storage.getAllUsers();
     res.json(users);
+  });
+
+  // Update user profile
+  app.patch("/api/auth/profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName } = req.body;
+      const updated = await storage.updateUserProfile(userId, { firstName, lastName });
+      if (!updated) return res.status(404).json({ message: "User not found" });
+      res.json(updated);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message || "Failed to update profile" });
+    }
+  });
+
+  // Get bookings for current user
+  app.get("/api/my/bookings", isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const bookings = await storage.getBookingsByUser(userId);
+    res.json(bookings);
   });
 
   return httpServer;
