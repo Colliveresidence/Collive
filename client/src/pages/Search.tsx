@@ -11,7 +11,6 @@ import {
   Search as SearchIcon, 
   MapPin, 
   Filter, 
-  GraduationCap, 
   Star, 
   ChevronDown, 
   Map as MapIcon, 
@@ -23,20 +22,60 @@ import {
 import { api } from "@/lib/api";
 import type { Property } from "@shared/schema";
 
+const CITIES = [
+  "Berlin", "Munich", "Hamburg", "Frankfurt", "Heidelberg",
+  "Paris", "Lyon", "Toulouse", "Grenoble",
+  "Amsterdam", "Rotterdam", "Utrecht", "Leiden",
+  "Milan", "Rome", "Bologna", "Florence",
+  "Barcelona", "Madrid", "Valencia", "Granada",
+  "Stockholm", "Copenhagen", "Helsinki"
+];
+
+const ROOM_TYPES = ["Private room", "Studio", "Shared room", "Dorm", "Student housing"];
+
 export default function Search() {
   const [, setLocation] = useLocation();
-  const [priceRange, setPriceRange] = useState([50, 500]);
+  const [priceRange, setPriceRange] = useState([200, 2500]);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedRoomTypes, setSelectedRoomTypes] = useState<string[]>([]);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
 
   const { data: properties = [], isLoading } = useQuery({
     queryKey: ["/api/properties", searchQuery],
     queryFn: () => api.getProperties(searchQuery || undefined),
   });
 
-  const filtered = properties.filter(
-    (p) => p.pricePerWeek >= priceRange[0] && p.pricePerWeek <= priceRange[1]
-  );
+  // Calculate monthly price from weekly price (pricePerWeek * 4)
+  const pricePerMonth = (price: number) => Math.round(price * 4);
+
+  const filtered = properties.filter(p => {
+    const monthlyPrice = pricePerMonth(p.pricePerWeek);
+    const priceMatch = monthlyPrice >= priceRange[0] && monthlyPrice <= priceRange[1];
+    
+    const cityMatch = !selectedCity || p.city.toLowerCase() === selectedCity.toLowerCase();
+    
+    const roomTypeMatch = selectedRoomTypes.length === 0 || 
+      selectedRoomTypes.some(type => p.roomType.toLowerCase().includes(type.toLowerCase()));
+    
+    const amenitiesMatch = selectedAmenities.length === 0 || 
+      selectedAmenities.every(amenity => p.amenities?.some(a => a.toLowerCase().includes(amenity.toLowerCase())));
+
+    return priceMatch && cityMatch && roomTypeMatch && amenitiesMatch;
+  });
+
+  const toggleRoomType = (type: string) => {
+    setSelectedRoomTypes(prev => 
+      prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]
+    );
+  };
+
+  const toggleAmenity = (amenity: string) => {
+    setSelectedAmenities(prev => 
+      prev.includes(amenity) ? prev.filter(a => a !== amenity) : [...prev, amenity]
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -51,9 +90,6 @@ export default function Search() {
             </Button>
             <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-room">
               Room Type <ChevronDown className="h-3 w-3" />
-            </Button>
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-amenities">
-              Amenities <ChevronDown className="h-3 w-3" />
             </Button>
             <div className="h-4 w-px bg-border mx-1 hidden md:block" />
             <Button variant="outline" size="sm" className="rounded-full gap-2 hidden md:flex" data-testid="filter-all">
@@ -88,7 +124,7 @@ export default function Search() {
         <aside className="hidden md:block w-72 flex-shrink-0 space-y-8 h-fit sticky top-36">
           <section>
             <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Location</h3>
-            <div className="relative">
+            <div className="relative mb-4">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Search city or university..." 
@@ -98,47 +134,53 @@ export default function Search() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-          </section>
-
-          <section>
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">Price per week</h3>
-              <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-full">€{priceRange[0]} - €{priceRange[1]}</span>
-            </div>
-            <Slider 
-              defaultValue={[50, 500]} 
-              max={1000} 
-              step={10} 
-              value={priceRange}
-              onValueChange={setPriceRange}
-              className="my-6"
-              data-testid="slider-price"
-            />
-            <div className="flex justify-between text-[10px] text-muted-foreground font-medium uppercase">
-              <span>Min €50</span>
-              <span>Max €1000</span>
-            </div>
-          </section>
-
-          <section>
-            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Room Type</h3>
-            <div className="space-y-3">
-              {['Private Room', 'Entire Studio', 'Shared Room', 'Student Dorm'].map(type => (
-                <label key={type} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox id={`type-${type}`} className="rounded-md" />
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{type}</span>
+            <div className="space-y-2 max-h-48 overflow-y-auto">
+              {CITIES.map(city => (
+                <label key={city} className="flex items-center gap-3 cursor-pointer group">
+                  <Checkbox 
+                    checked={selectedCity === city}
+                    onCheckedChange={() => setSelectedCity(selectedCity === city ? null : city)}
+                    className="rounded-md" 
+                    data-testid={`checkbox-city-${city}`}
+                  />
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{city}</span>
                 </label>
               ))}
             </div>
           </section>
 
           <section>
-            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Distance to University</h3>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">Price per month</h3>
+              <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-full">€{priceRange[0]} - €{priceRange[1]}</span>
+            </div>
+            <Slider 
+              defaultValue={[200, 2500]} 
+              max={2500} 
+              step={50} 
+              value={priceRange}
+              onValueChange={setPriceRange}
+              className="my-6"
+              data-testid="slider-price"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground font-medium uppercase">
+              <span>Min €200</span>
+              <span>Max €2500</span>
+            </div>
+          </section>
+
+          <section>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Room Type</h3>
             <div className="space-y-3">
-              {['< 500m', '< 1km', '< 2km', '5km+'].map(dist => (
-                <label key={dist} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox id={`dist-${dist}`} className="rounded-md" />
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{dist}</span>
+              {ROOM_TYPES.map(type => (
+                <label key={type} className="flex items-center gap-3 cursor-pointer group">
+                  <Checkbox 
+                    checked={selectedRoomTypes.includes(type)}
+                    onCheckedChange={() => toggleRoomType(type)}
+                    className="rounded-md"
+                    data-testid={`checkbox-room-${type}`}
+                  />
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{type}</span>
                 </label>
               ))}
             </div>
@@ -150,10 +192,15 @@ export default function Search() {
               {[
                 { label: 'WiFi', icon: <Wifi className="h-4 w-4" /> },
                 { label: 'AC', icon: <Wind className="h-4 w-4" /> },
-                { label: 'Bills Inc.', icon: <CheckCircle2 className="h-4 w-4" /> }
+                { label: 'Bills Included', icon: <CheckCircle2 className="h-4 w-4" /> }
               ].map(amenity => (
                 <label key={amenity.label} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox id={`amenity-${amenity.label}`} className="rounded-md" />
+                  <Checkbox 
+                    checked={selectedAmenities.includes(amenity.label)}
+                    onCheckedChange={() => toggleAmenity(amenity.label)}
+                    className="rounded-md"
+                    data-testid={`checkbox-amenity-${amenity.label}`}
+                  />
                   <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">{amenity.icon}</span>
                     <span className="text-sm font-medium group-hover:text-primary transition-colors">{amenity.label}</span>
@@ -238,14 +285,6 @@ export default function Search() {
                         
                         <div className="flex items-center gap-3 text-sm text-muted-foreground my-2">
                           <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {prop.city}, {prop.country}</span>
-                          {prop.distanceToUni && (
-                            <>
-                              <span className="w-1 h-1 rounded-full bg-border" />
-                              <span className="flex items-center gap-1 font-medium text-foreground">
-                                <GraduationCap className="h-3.5 w-3.5 text-primary" /> {prop.distanceToUni}
-                              </span>
-                            </>
-                          )}
                         </div>
 
                         {prop.amenities && prop.amenities.length > 0 && (
@@ -261,9 +300,9 @@ export default function Search() {
                         <div className="pt-4 border-t border-border/50 flex justify-between items-center">
                           <div className="flex flex-col">
                             <span className="text-2xl font-black text-primary" data-testid={`text-price-${prop.id}`}>
-                              €{prop.pricePerWeek}
+                              €{pricePerMonth(prop.pricePerWeek)}
                             </span>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">per week</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">per month</span>
                           </div>
                           <Button className="rounded-xl font-bold px-6 shadow-md shadow-primary/20" data-testid={`button-view-${prop.id}`}>
                             Details
@@ -297,7 +336,7 @@ export default function Search() {
                   <div className="flex flex-wrap gap-2 justify-center">
                     {filtered.slice(0, 6).map(p => (
                       <div key={p.id} className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white shadow-lg">
-                        €{p.pricePerWeek}
+                        €{pricePerMonth(p.pricePerWeek)}
                       </div>
                     ))}
                   </div>
