@@ -23,14 +23,14 @@ import prop2 from "../assets/property-1_2.jpg";
 import prop3 from "../assets/property-1_3.jpg";
 import prop4 from "../assets/property-1_4.jpg";
 
-// Mock data with per week pricing and more details
+// Mock data with per week pricing and more details, inspired by Uniplaces
 const mockListings = [
-  { id: 1, title: "Modern Studio near Campus", city: "Barcelona", priceWeek: 215, type: "Entire Studio", rating: 4.8, distance: "0.5 km", img: prop1, tags: ["WiFi", "AC"], lat: 41.3851, lng: 2.1734 },
-  { id: 2, title: "Cozy Room in Shared Apartment", city: "Berlin", priceWeek: 140, type: "Private Room", rating: 4.5, distance: "1.2 km", img: prop2, tags: ["Bills Inc.", "Balcony"], lat: 52.5200, lng: 13.4050 },
-  { id: 3, title: "Student Residence Hall", city: "Amsterdam", priceWeek: 180, type: "Dormitory", rating: 4.2, distance: "0.3 km", img: prop3, tags: ["Gym", "Study Room"], lat: 52.3676, lng: 4.9041 },
-  { id: 4, title: "Sunny Room with Ensuite", city: "Barcelona", priceWeek: 150, type: "Private Room", rating: 4.9, distance: "2.0 km", img: prop4, tags: ["AC", "Furnished"], lat: 41.4036, lng: 2.1744 },
-  { id: 5, title: "Premium Student Studio", city: "Berlin", priceWeek: 240, type: "Entire Studio", rating: 5.0, distance: "0.8 km", img: prop1, tags: ["Fast WiFi", "Cleaning"], lat: 52.4910, lng: 13.4310 },
-  { id: 6, title: "Budget Friendly Dorm", city: "Amsterdam", priceWeek: 115, type: "Shared Room", rating: 4.0, distance: "3.5 km", img: prop2, tags: ["Social", "Bills Inc."], lat: 52.3500, lng: 4.9500 },
+  { id: 1, title: "Bright single bedroom near Cidade Universitária", city: "Lisbon", priceWeek: 115, type: "Private Room", rating: 4.8, distance: "0.5 km", img: prop1, tags: ["WiFi", "Desk"], lat: 38.7490, lng: -9.1550 },
+  { id: 2, title: "Modern Studio in Saldanha", city: "Lisbon", priceWeek: 215, type: "Entire Studio", rating: 4.9, distance: "1.2 km", img: prop2, tags: ["AC", "Balcony"], lat: 38.7350, lng: -9.1450 },
+  { id: 3, title: "Shared Room in Student Residence", city: "Lisbon", priceWeek: 85, type: "Shared Room", rating: 4.2, distance: "0.3 km", img: prop3, tags: ["Gym", "Study Room"], lat: 38.7250, lng: -9.1350 },
+  { id: 4, title: "Sunny Private Room in Downtown Baixa", city: "Lisbon", priceWeek: 150, type: "Private Room", rating: 4.7, distance: "2.0 km", img: prop4, tags: ["Elevator", "Furnished"], lat: 38.7110, lng: -9.1370 },
+  { id: 5, title: "Premium Apartment in Principe Real", city: "Lisbon", priceWeek: 280, type: "Entire Apartment", rating: 5.0, distance: "1.8 km", img: prop1, tags: ["Fast WiFi", "Cleaning"], lat: 38.7160, lng: -9.1450 },
+  { id: 6, title: "Cozy Room in Arroios Shared House", city: "Lisbon", priceWeek: 105, type: "Private Room", rating: 4.4, distance: "1.5 km", img: prop2, tags: ["Social", "Bills Inc."], lat: 38.7300, lng: -9.1350 },
 ];
 
 export default function Search() {
@@ -163,7 +163,7 @@ export default function Search() {
             <div className="space-y-6">
               <div className="flex justify-between items-end">
                 <div>
-                  <h1 className="text-2xl font-bold font-display tracking-tight">Stay in Barcelona</h1>
+                  <h1 className="text-2xl font-bold font-display tracking-tight">Stay in Lisbon</h1>
                   <p className="text-muted-foreground text-sm">{mockListings.length} results found for your search</p>
                 </div>
                 <div className="hidden md:flex items-center gap-2 text-sm font-medium">
