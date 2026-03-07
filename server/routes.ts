@@ -1,14 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPropertySchema, insertBookingSchema, insertReviewSchema } from "@shared/schema";
+import {
+  insertPropertySchema,
+  insertBookingSchema,
+  insertReviewSchema,
+} from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
-  app: Express
+  app: Express,
 ): Promise<Server> {
-
   // Properties
   app.get("/api/properties", async (req, res) => {
     const { city, search } = req.query;
@@ -21,13 +24,18 @@ export async function registerRoutes(
 
   app.get("/api/properties/:id", async (req, res) => {
     const property = await storage.getProperty(req.params.id);
-    if (!property) return res.status(404).json({ message: "Property not found" });
+    if (!property)
+      return res.status(404).json({ message: "Property not found" });
     res.json(property);
   });
 
   app.post("/api/properties", async (req, res) => {
     const parsed = insertPropertySchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid property data", errors: parsed.error.flatten() });
+    if (!parsed.success)
+      return res.status(400).json({
+        message: "Invalid property data",
+        errors: parsed.error.flatten(),
+      });
     const property = await storage.createProperty(parsed.data);
     res.status(201).json(property);
   });
@@ -40,7 +48,11 @@ export async function registerRoutes(
 
   app.post("/api/bookings", async (req, res) => {
     const parsed = insertBookingSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid booking data", errors: parsed.error.flatten() });
+    if (!parsed.success)
+      return res.status(400).json({
+        message: "Invalid booking data",
+        errors: parsed.error.flatten(),
+      });
     const booking = await storage.createBooking(parsed.data);
     res.status(201).json(booking);
   });
@@ -63,7 +75,11 @@ export async function registerRoutes(
 
   app.post("/api/reviews", async (req, res) => {
     const parsed = insertReviewSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Invalid review data", errors: parsed.error.flatten() });
+    if (!parsed.success)
+      return res.status(400).json({
+        message: "Invalid review data",
+        errors: parsed.error.flatten(),
+      });
     const review = await storage.createReview(parsed.data);
     res.status(201).json(review);
   });
@@ -85,11 +101,16 @@ export async function registerRoutes(
     try {
       const userId = req.user.claims.sub;
       const { firstName, lastName } = req.body;
-      const updated = await storage.updateUserProfile(userId, { firstName, lastName });
+      const updated = await storage.updateUserProfile(userId, {
+        firstName,
+        lastName,
+      });
       if (!updated) return res.status(404).json({ message: "User not found" });
       res.json(updated);
     } catch (err: any) {
-      res.status(500).json({ message: err.message || "Failed to update profile" });
+      res
+        .status(500)
+        .json({ message: err.message || "Failed to update profile" });
     }
   });
 
@@ -98,6 +119,24 @@ export async function registerRoutes(
     const userId = req.user.claims.sub;
     const bookings = await storage.getBookingsByUser(userId);
     res.json(bookings);
+  });
+
+  app.post("/api/student-lead", async (req, res) => {
+    try {
+      await fetch(
+        "https://script.google.com/macros/s/AKfycbyrzQcs6JCJqo_I_Gb5BrPM8tvf0ksZbV2w3NJtYxJsxAUE6Ffbw1XtAcZN4rLvFzCg/exec",
+        {
+          method: "POST",
+          body: JSON.stringify(req.body),
+        },
+      );
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Lead capture error:", error);
+
+      res.status(500).json({ error: "Failed to save lead" });
+    }
   });
 
   return httpServer;
