@@ -182,9 +182,17 @@ export default function PropertyDetails() {
                   <option>Other</option>
                 </select>
               </div>
+              
+              <div>
+                <label className="text-sm font-semibold mb-1 block">Message to Host (Optional)</label>
+                <Textarea 
+                  placeholder="Introduce yourself and share why you're visiting..."
+                  className="resize-none h-24"
+                />
+              </div>
             </div>
 
-            <Button className="w-full text-lg py-6 font-bold mb-4 shadow-md">
+            <Button className="w-full text-lg py-6 font-bold mb-4 shadow-md bg-secondary text-secondary-foreground hover:bg-secondary/90">
               Request to Book
             </Button>
             

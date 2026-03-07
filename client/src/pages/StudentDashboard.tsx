@@ -64,7 +64,7 @@ export default function StudentDashboard() {
                   <div className="p-6 flex-1 flex flex-col">
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 mb-2">Confirmed</Badge>
+                        <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 mb-2">Payment Pending</Badge>
                         <h3 className="font-bold text-xl font-display">Modern Studio near Campus</h3>
                         <p className="text-muted-foreground text-sm">Eixample, Barcelona</p>
                       </div>
@@ -89,7 +89,7 @@ export default function StudentDashboard() {
                     </div>
                     
                     <div className="mt-auto flex gap-3">
-                      <Button className="flex-1">View Details</Button>
+                      <Button className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90">Pay €1,799 via Stripe</Button>
                       <Button variant="outline" className="flex-1">Message Host</Button>
                     </div>
                   </div>
@@ -101,9 +101,8 @@ export default function StudentDashboard() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-blue-900">Next Step: Sign Tenancy Agreement</h4>
-                  <p className="text-sm text-blue-800 mt-1 mb-3">Your host has uploaded the contract. Please review and sign it before your move-in date.</p>
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">Review Document</Button>
+                  <h4 className="font-bold text-blue-900">Next Step: Complete Payment</h4>
+                  <p className="text-sm text-blue-800 mt-1 mb-3">Your host has accepted your booking request. Please complete the first month's payment and deposit via our secure Stripe integration to confirm your booking.</p>
                 </div>
               </div>
             </TabsContent>
