@@ -7,6 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { 
   Search as SearchIcon, 
   MapPin, 
@@ -17,18 +25,37 @@ import {
   LayoutGrid,
   Wifi,
   Wind,
-  CheckCircle2
+  CheckCircle2,
+  X
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Property } from "@shared/schema";
 
 const CITIES = [
-  "Berlin", "Munich", "Hamburg", "Frankfurt", "Heidelberg",
-  "Paris", "Lyon", "Toulouse", "Grenoble",
-  "Amsterdam", "Rotterdam", "Utrecht", "Leiden",
-  "Milan", "Rome", "Bologna", "Florence",
-  "Barcelona", "Madrid", "Valencia", "Granada",
-  "Stockholm", "Copenhagen", "Helsinki"
+  { name: "Berlin", country: "Germany" },
+  { name: "Munich", country: "Germany" },
+  { name: "Hamburg", country: "Germany" },
+  { name: "Frankfurt", country: "Germany" },
+  { name: "Heidelberg", country: "Germany" },
+  { name: "Paris", country: "France" },
+  { name: "Lyon", country: "France" },
+  { name: "Toulouse", country: "France" },
+  { name: "Grenoble", country: "France" },
+  { name: "Amsterdam", country: "Netherlands" },
+  { name: "Rotterdam", country: "Netherlands" },
+  { name: "Utrecht", country: "Netherlands" },
+  { name: "Leiden", country: "Netherlands" },
+  { name: "Milan", country: "Italy" },
+  { name: "Rome", country: "Italy" },
+  { name: "Bologna", country: "Italy" },
+  { name: "Florence", country: "Italy" },
+  { name: "Barcelona", country: "Spain" },
+  { name: "Madrid", country: "Spain" },
+  { name: "Valencia", country: "Spain" },
+  { name: "Granada", country: "Spain" },
+  { name: "Stockholm", country: "Sweden" },
+  { name: "Copenhagen", country: "Denmark" },
+  { name: "Helsinki", country: "Finland" }
 ];
 
 const ROOM_TYPES = ["Private room", "Studio", "Shared room", "Dorm", "Student housing"];
@@ -38,7 +65,7 @@ export default function Search() {
   const [priceRange, setPriceRange] = useState([200, 2500]);
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const [selectedCity, setSelectedCity] = useState<{ name: string; country: string } | null>(null);
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
 
@@ -54,7 +81,7 @@ export default function Search() {
     const monthlyPrice = pricePerMonth(p.pricePerWeek);
     const priceMatch = monthlyPrice >= priceRange[0] && monthlyPrice <= priceRange[1];
     
-    const cityMatch = !selectedCity || p.city.toLowerCase() === selectedCity.toLowerCase();
+    const cityMatch = !selectedCity || p.city.toLowerCase() === selectedCity.name.toLowerCase();
     
     const roomTypeMatch = selectedRoomTypes.length === 0 || 
       selectedRoomTypes.some(type => p.roomType.toLowerCase().includes(type.toLowerCase()));
@@ -82,15 +109,91 @@ export default function Search() {
       <div className="sticky top-16 z-40 w-full border-b bg-background/95 backdrop-blur px-4 py-3">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-city">
-              City <ChevronDown className="h-3 w-3" />
-            </Button>
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-price">
-              Price <ChevronDown className="h-3 w-3" />
-            </Button>
-            <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-room">
-              Room Type <ChevronDown className="h-3 w-3" />
-            </Button>
+            {/* City Dropdown */}
+            <DropdownMenu>
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-city" asChild>
+                <div className="cursor-pointer">
+                  {selectedCity ? `${selectedCity.name}` : "City"} <ChevronDown className="h-3 w-3" />
+                </div>
+              </Button>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuLabel>Select City</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="max-h-64 overflow-y-auto">
+                  {CITIES.map((city) => (
+                    <DropdownMenuItem
+                      key={city.name}
+                      onClick={() => setSelectedCity(selectedCity?.name === city.name ? null : city)}
+                      data-testid={`dropdown-city-${city.name}`}
+                      className="flex items-center justify-between cursor-pointer"
+                    >
+                      <div className="flex flex-col">
+                        <span className="font-medium">{city.name}</span>
+                        <span className="text-xs text-muted-foreground">{city.country}</span>
+                      </div>
+                      {selectedCity?.name === city.name && (
+                        <span className="text-primary">✓</span>
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Price Dropdown */}
+            <DropdownMenu>
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-price" asChild>
+                <div className="cursor-pointer">
+                  Price <ChevronDown className="h-3 w-3" />
+                </div>
+              </Button>
+              <DropdownMenuContent align="start" className="w-72">
+                <DropdownMenuLabel>Price per month (€)</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <div className="px-4 py-4 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm font-semibold text-primary">€{priceRange[0]} - €{priceRange[1]}</span>
+                  </div>
+                  <Slider 
+                    defaultValue={[200, 2500]} 
+                    max={2500} 
+                    step={50} 
+                    value={priceRange}
+                    onValueChange={setPriceRange}
+                    className="my-4"
+                    data-testid="slider-price-dropdown"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground font-medium uppercase">
+                    <span>Min €200</span>
+                    <span>Max €2500</span>
+                  </div>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Room Type Dropdown */}
+            <DropdownMenu>
+              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-room" asChild>
+                <div className="cursor-pointer">
+                  Room Type <ChevronDown className="h-3 w-3" />
+                </div>
+              </Button>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuLabel>Select Room Type</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {ROOM_TYPES.map((type) => (
+                  <DropdownMenuCheckboxItem
+                    key={type}
+                    checked={selectedRoomTypes.includes(type)}
+                    onCheckedChange={() => toggleRoomType(type)}
+                    data-testid={`dropdown-room-${type}`}
+                  >
+                    {type}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <div className="h-4 w-px bg-border mx-1 hidden md:block" />
             <Button variant="outline" size="sm" className="rounded-full gap-2 hidden md:flex" data-testid="filter-all">
               <Filter className="h-3 w-3" /> Filters
@@ -134,16 +237,31 @@ export default function Search() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
+            {selectedCity && (
+              <div className="mb-4 flex items-center justify-between gap-2 bg-primary/10 px-3 py-2 rounded-lg">
+                <span className="text-sm font-medium text-primary">{selectedCity.name}, {selectedCity.country}</span>
+                <button 
+                  onClick={() => setSelectedCity(null)}
+                  className="text-primary hover:bg-primary/20 p-1 rounded"
+                  data-testid="clear-city-filter"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {CITIES.map(city => (
-                <label key={city} className="flex items-center gap-3 cursor-pointer group">
+                <label key={city.name} className="flex items-center gap-3 cursor-pointer group">
                   <Checkbox 
-                    checked={selectedCity === city}
-                    onCheckedChange={() => setSelectedCity(selectedCity === city ? null : city)}
+                    checked={selectedCity?.name === city.name}
+                    onCheckedChange={() => setSelectedCity(selectedCity?.name === city.name ? null : city)}
                     className="rounded-md" 
-                    data-testid={`checkbox-city-${city}`}
+                    data-testid={`checkbox-city-${city.name}`}
                   />
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{city}</span>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{city.name}</span>
+                    <span className="text-xs text-muted-foreground">{city.country}</span>
+                  </div>
                 </label>
               ))}
             </div>
