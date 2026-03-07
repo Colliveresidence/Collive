@@ -1,21 +1,28 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, MapPin, Building, GraduationCap, ArrowRight, ShieldCheck, Clock, HeartHandshake } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, MapPin, Building, GraduationCap, ArrowRight, ShieldCheck, Clock, HeartHandshake, Star } from "lucide-react";
 import { useLocation } from "wouter";
+import { api } from "@/lib/api";
 import heroIllustration from "../assets/hero-illustration.png";
 import city1 from "../assets/city-1_1.jpg";
 import city2 from "../assets/city-1_2.jpg";
 import city3 from "../assets/city-1_3.jpg";
-import prop1 from "../assets/property-1_1.jpg";
-import prop2 from "../assets/property-1_2.jpg";
-import prop3 from "../assets/property-1_3.jpg";
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const [searchValue, setSearchValue] = useState("");
+
+  const { data: featuredProperties = [], isLoading } = useQuery({
+    queryKey: ["/api/properties"],
+    queryFn: () => api.getProperties(),
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setLocation("/search");
+    setLocation(`/search`);
   };
 
   return (
@@ -141,46 +148,64 @@ export default function Home() {
             <p className="text-muted-foreground">Handpicked spaces close to campus, ready for you to move in.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[
-              { title: "Modern Studio near Campus", location: "Eixample, Barcelona", price: "€850", type: "Entire Studio", img: prop1, tags: ["WiFi", "Furnished"] },
-              { title: "Cozy Room in Shared Apartment", location: "Mitte, Berlin", price: "€550", type: "Private Room", img: prop2, tags: ["Bills Inc.", "Balcony"] },
-              { title: "Student Residence Hall", location: "Zuid, Amsterdam", price: "€720", type: "Dormitory", img: prop3, tags: ["Gym", "Study Room"] },
-            ].map((prop, i) => (
-              <div key={i} className="bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-lg transition-all group">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img src={prop.img} alt={prop.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold shadow-sm">
-                    {prop.price}<span className="text-xs font-normal text-muted-foreground">/mo</span>
-                  </div>
-                  <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-semibold shadow-sm">
-                    {prop.type}
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[1,2,3].map(i => (
+                <div key={i} className="rounded-2xl overflow-hidden border">
+                  <Skeleton className="aspect-[4/3] w-full" />
+                  <div className="p-5 space-y-3">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
                   </div>
                 </div>
-                <div className="p-5">
-                  <h3 className="font-bold text-lg mb-1 truncate">{prop.title}</h3>
-                  <p className="text-muted-foreground text-sm flex items-center gap-1 mb-4">
-                    <MapPin className="h-3 w-3" /> {prop.location}
-                  </p>
-                  <div className="flex gap-2 mb-5">
-                    {prop.tags.map(tag => (
-                      <span key={tag} className="bg-muted px-2 py-1 rounded-md text-xs font-medium text-muted-foreground">
-                        {tag}
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredProperties.slice(0, 6).map((prop) => (
+                <div key={prop.id} className="bg-card rounded-2xl overflow-hidden border border-border/50 shadow-sm hover:shadow-lg transition-all group cursor-pointer" onClick={() => setLocation(`/property/${prop.id}`)}>
+                  <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                    {prop.imageUrl ? (
+                      <img src={prop.imageUrl} alt={prop.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Image</div>
+                    )}
+                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-bold shadow-sm">
+                      €{prop.pricePerWeek}<span className="text-xs font-normal text-muted-foreground">/wk</span>
+                    </div>
+                    <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-semibold shadow-sm">
+                      {prop.roomType}
+                    </div>
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-bold text-lg mb-1 truncate">{prop.title}</h3>
+                    <p className="text-muted-foreground text-sm flex items-center gap-1 mb-4">
+                      <MapPin className="h-3 w-3" /> {prop.city}, {prop.country}
+                    </p>
+                    {prop.amenities && (
+                      <div className="flex gap-2 mb-5">
+                        {prop.amenities.slice(0, 2).map(tag => (
+                          <span key={tag} className="bg-muted px-2 py-1 rounded-md text-xs font-medium text-muted-foreground">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="pt-4 border-t border-border flex justify-between items-center">
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <GraduationCap className="h-3 w-3" /> {prop.distanceToUni || "Near campus"}
                       </span>
-                    ))}
-                  </div>
-                  <div className="pt-4 border-t border-border flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <GraduationCap className="h-3 w-3" /> 10 mins to Uni
-                    </span>
-                    <Button variant="secondary" size="sm" className="font-semibold rounded-lg" onClick={() => setLocation('/property/1')}>
-                      View Details
-                    </Button>
+                      {prop.rating && prop.rating > 0 && (
+                        <span className="flex items-center text-xs font-bold text-orange-500">
+                          <Star className="h-3 w-3 fill-current mr-1" /> {prop.rating.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           
           <div className="mt-12 text-center">
             <Button size="lg" className="rounded-xl font-bold px-8 shadow-md" onClick={() => setLocation('/search')}>

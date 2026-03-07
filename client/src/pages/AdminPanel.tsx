@@ -1,12 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Users, Building, ShieldAlert, Euro } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function AdminPanel() {
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ["/api/admin/stats"],
+    queryFn: api.getStats,
+  });
+
+  const { data: properties = [], isLoading: propsLoading } = useQuery({
+    queryKey: ["/api/properties"],
+    queryFn: () => api.getProperties(),
+  });
+
+  const { data: bookings = [] } = useQuery({
+    queryKey: ["/api/bookings"],
+    queryFn: api.getBookings,
+  });
+
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold font-display mb-8">Admin Control Panel</h1>
+      <h1 className="text-3xl font-bold font-display mb-8" data-testid="text-admin-title">Admin Control Panel</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <Card>
@@ -16,7 +34,9 @@ export default function AdminPanel() {
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Users</p>
-              <h3 className="text-2xl font-bold">12,450</h3>
+              <h3 className="text-2xl font-bold" data-testid="text-stat-users">
+                {statsLoading ? <Skeleton className="h-8 w-16" /> : stats?.users || 0}
+              </h3>
             </div>
           </CardContent>
         </Card>
@@ -27,7 +47,9 @@ export default function AdminPanel() {
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">Listings</p>
-              <h3 className="text-2xl font-bold">3,842</h3>
+              <h3 className="text-2xl font-bold" data-testid="text-stat-properties">
+                {statsLoading ? <Skeleton className="h-8 w-16" /> : stats?.properties || 0}
+              </h3>
             </div>
           </CardContent>
         </Card>
@@ -37,8 +59,10 @@ export default function AdminPanel() {
               <Euro className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Platform Revenue</p>
-              <h3 className="text-2xl font-bold">€45,200</h3>
+              <p className="text-sm font-medium text-muted-foreground">Bookings</p>
+              <h3 className="text-2xl font-bold" data-testid="text-stat-bookings">
+                {statsLoading ? <Skeleton className="h-8 w-16" /> : stats?.bookings || 0}
+              </h3>
             </div>
           </CardContent>
         </Card>
@@ -48,8 +72,10 @@ export default function AdminPanel() {
               <ShieldAlert className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Pending Verifications</p>
-              <h3 className="text-2xl font-bold text-orange-600">45</h3>
+              <p className="text-sm font-medium text-muted-foreground">Pending Bookings</p>
+              <h3 className="text-2xl font-bold text-orange-600" data-testid="text-stat-pending">
+                {bookings.filter(b => b.status === "pending").length}
+              </h3>
             </div>
           </CardContent>
         </Card>
@@ -59,43 +85,37 @@ export default function AdminPanel() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Recent Property Verifications</CardTitle>
+              <CardTitle>All Properties ({properties.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Property</TableHead>
-                    <TableHead>Host</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell className="font-medium">Studio in Eixample</TableCell>
-                    <TableCell>Maria G.</TableCell>
-                    <TableCell>Barcelona, Spain</TableCell>
-                    <TableCell><Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">Pending</Badge></TableCell>
-                    <TableCell><a href="#" className="text-primary text-sm font-medium hover:underline">Review</a></TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium">Shared Flat Room</TableCell>
-                    <TableCell>Klaus W.</TableCell>
-                    <TableCell>Berlin, Germany</TableCell>
-                    <TableCell><Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">Pending</Badge></TableCell>
-                    <TableCell><a href="#" className="text-primary text-sm font-medium hover:underline">Review</a></TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium">Student Dorm B</TableCell>
-                    <TableCell>Campus Housing</TableCell>
-                    <TableCell>Amsterdam, NL</TableCell>
-                    <TableCell><Badge className="bg-green-100 text-green-800 hover:bg-green-100">Verified</Badge></TableCell>
-                    <TableCell><a href="#" className="text-muted-foreground text-sm hover:underline">View</a></TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+              {propsLoading ? (
+                <div className="space-y-3">
+                  {[1,2,3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Property</TableHead>
+                      <TableHead>City</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Price/wk</TableHead>
+                      <TableHead>Rating</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {properties.map(p => (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium max-w-[200px] truncate">{p.title}</TableCell>
+                        <TableCell>{p.city}, {p.country}</TableCell>
+                        <TableCell><Badge variant="outline">{p.roomType}</Badge></TableCell>
+                        <TableCell className="font-bold">€{p.pricePerWeek}</TableCell>
+                        <TableCell>{p.rating?.toFixed(1) || "-"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -103,20 +123,43 @@ export default function AdminPanel() {
         <div>
           <Card>
             <CardHeader>
+              <CardTitle>Recent Bookings</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {bookings.length === 0 ? (
+                <p className="text-muted-foreground text-sm">No bookings yet.</p>
+              ) : (
+                bookings.slice(0, 5).map(b => (
+                  <div key={b.id} className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
+                    <div>
+                      <p className="font-medium text-sm">{b.checkIn} to {b.checkOut}</p>
+                      <p className="text-xs text-muted-foreground">Property: {b.propertyId?.slice(0, 8)}...</p>
+                    </div>
+                    <Badge variant="outline" className={
+                      b.status === "confirmed" ? "bg-green-50 text-green-700 border-green-200" :
+                      b.status === "cancelled" ? "bg-red-50 text-red-700 border-red-200" :
+                      "bg-orange-50 text-orange-700 border-orange-200"
+                    }>
+                      {b.status}
+                    </Badge>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="mt-6">
+            <CardHeader>
               <CardTitle>System Status</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                <span className="font-medium text-sm">Payment Gateway</span>
+                <span className="font-medium text-sm">Database</span>
                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Operational</Badge>
               </div>
               <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                <span className="font-medium text-sm">Email Service</span>
+                <span className="font-medium text-sm">API Server</span>
                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Operational</Badge>
-              </div>
-              <div className="flex justify-between items-center p-3 bg-muted/50 rounded-lg">
-                <span className="font-medium text-sm">Identity Verification</span>
-                <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">Degraded</Badge>
               </div>
             </CardContent>
           </Card>

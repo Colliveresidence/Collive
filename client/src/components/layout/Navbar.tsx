@@ -16,27 +16,21 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/">
-          <a className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-primary">
-            <HomeIcon className="h-6 w-6 text-secondary" />
-            Collive
-          </a>
+        <Link href="/" className="flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-primary">
+          <HomeIcon className="h-6 w-6 text-secondary" />
+          Collive
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          <Link href="/search">
-            <a className={`text-sm font-medium transition-colors hover:text-primary ${location === '/search' ? 'text-primary' : 'text-muted-foreground'}`}>
-              Find Housing
-            </a>
+          <Link href="/search" className={`text-sm font-medium transition-colors hover:text-primary ${location === '/search' ? 'text-primary' : 'text-muted-foreground'}`}>
+            Find Housing
           </Link>
-          <Link href="/dashboard/owner">
-            <a className={`text-sm font-medium transition-colors hover:text-primary ${location === '/dashboard/owner' ? 'text-primary' : 'text-muted-foreground'}`}>
-              List a Property
-            </a>
+          <Link href="/dashboard/owner" className={`text-sm font-medium transition-colors hover:text-primary ${location === '/dashboard/owner' ? 'text-primary' : 'text-muted-foreground'}`}>
+            List a Property
           </Link>
-          <a href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+          <span className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary cursor-pointer">
             How it works
-          </a>
+          </span>
         </nav>
 
         <div className="flex items-center gap-4">
