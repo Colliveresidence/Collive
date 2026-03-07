@@ -1,5 +1,5 @@
 import {
-  type User, type InsertUser,
+  type User,
   type Property, type InsertProperty,
   type Booking, type InsertBooking,
   type Review, type InsertReview,
@@ -10,8 +10,6 @@ import { eq, ilike, or, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
 
   getProperties(filters?: { city?: string; search?: string }): Promise<Property[]>;
@@ -35,16 +33,6 @@ export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
-  }
-
-  async createUser(user: InsertUser): Promise<User> {
-    const [created] = await db.insert(users).values(user).returning();
-    return created;
   }
 
   async getAllUsers(): Promise<User[]> {

@@ -1,7 +1,6 @@
 import { db } from "./db";
-import { properties, users } from "@shared/schema";
+import { properties } from "@shared/schema";
 import { sql } from "drizzle-orm";
-import bcrypt from "bcryptjs";
 
 const seedProperties = [
   {
@@ -183,28 +182,9 @@ export async function seedDatabase() {
 
   console.log("Seeding database with property data...");
 
-  const hashedPassword = await bcrypt.hash("password123", 10);
-
-  const [owner] = await db.insert(users).values({
-    name: "Maria Garcia",
-    email: "maria@collive.com",
-    password: hashedPassword,
-    role: "owner",
-  }).returning();
-
-  await db.insert(users).values({
-    name: "John Doe",
-    email: "john@student.com",
-    password: hashedPassword,
-    role: "student",
-  });
-
   for (const prop of seedProperties) {
-    await db.insert(properties).values({
-      ...prop,
-      ownerId: owner.id,
-    });
+    await db.insert(properties).values(prop);
   }
 
-  console.log(`Seeded ${seedProperties.length} properties and 2 users.`);
+  console.log(`Seeded ${seedProperties.length} properties.`);
 }
