@@ -22,6 +22,8 @@ app.use(
 
 app.use(express.urlencoded({ extended: false }));
 
+app.set("trust proxy", 1);
+
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
@@ -60,6 +62,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  const { setupAuth } = await import("./auth");
+  setupAuth(app);
+
   const { seedDatabase } = await import("./seed");
   await seedDatabase();
   await registerRoutes(httpServer, app);
