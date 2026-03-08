@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -152,12 +153,14 @@ export default function Home() {
                 Find the best student communities across the globe.
               </p>
             </div>
-            <Button
-              variant="ghost"
-              className="hidden md:flex font-semibold hover:text-primary"
-            >
-              See all cities <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+            <Link href="/cities">
+              <Button
+                variant="ghost"
+                className="hidden md:flex font-semibold hover:text-primary"
+              >
+                See all cities <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
