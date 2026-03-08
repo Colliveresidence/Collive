@@ -14,6 +14,7 @@ import OwnerDashboard from "@/pages/OwnerDashboard";
 import AdminPanel from "@/pages/AdminPanel";
 import NotFound from "@/pages/not-found";
 
+import Cities from "./pages/Cities";
 function Router() {
   return (
     <Switch>
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/dashboard/student" component={StudentDashboard} />
       <Route path="/dashboard/owner" component={OwnerDashboard} />
       <Route path="/admin" component={AdminPanel} />
+      <Route path="/cities" component={Cities} />
       <Route component={NotFound} />
     </Switch>
   );
