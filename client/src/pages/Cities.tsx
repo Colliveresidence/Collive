@@ -1,29 +1,29 @@
 export default function Cities() {
   const cities = [
-    { name: "Berlin", country: "Germany" },
-    { name: "Munich", country: "Germany" },
-    { name: "Hamburg", country: "Germany" },
-    { name: "Frankfurt", country: "Germany" },
-    { name: "Heidelberg", country: "Germany" },
-    { name: "Paris", country: "France" },
-    { name: "Lyon", country: "France" },
-    { name: "Toulouse", country: "France" },
-    { name: "Grenoble", country: "France" },
-    { name: "Amsterdam", country: "Netherlands" },
-    { name: "Rotterdam", country: "Netherlands" },
-    { name: "Utrecht", country: "Netherlands" },
-    { name: "Leiden", country: "Netherlands" },
-    { name: "Milan", country: "Italy" },
-    { name: "Rome", country: "Italy" },
-    { name: "Bologna", country: "Italy" },
-    { name: "Florence", country: "Italy" },
-    { name: "Barcelona", country: "Spain" },
-    { name: "Madrid", country: "Spain" },
-    { name: "Valencia", country: "Spain" },
-    { name: "Granada", country: "Spain" },
-    { name: "Stockholm", country: "Sweden" },
-    { name: "Copenhagen", country: "Denmark" },
-    { name: "Helsinki", country: "Finland" },
+    { name: "Berlin", country: "Germany", imageId: 10 },
+    { name: "Munich", country: "Germany", imageId: 20 },
+    { name: "Hamburg", country: "Germany", imageId: 30 },
+    { name: "Frankfurt", country: "Germany", imageId: 40 },
+    { name: "Heidelberg", country: "Germany", imageId: 50 },
+    { name: "Paris", country: "France", imageId: 60 },
+    { name: "Lyon", country: "France", imageId: 70 },
+    { name: "Toulouse", country: "France", imageId: 80 },
+    { name: "Grenoble", country: "France", imageId: 90 },
+    { name: "Amsterdam", country: "Netherlands", imageId: 100 },
+    { name: "Rotterdam", country: "Netherlands", imageId: 110 },
+    { name: "Utrecht", country: "Netherlands", imageId: 120 },
+    { name: "Leiden", country: "Netherlands", imageId: 130 },
+    { name: "Milan", country: "Italy", imageId: 140 },
+    { name: "Rome", country: "Italy", imageId: 150 },
+    { name: "Bologna", country: "Italy", imageId: 160 },
+    { name: "Florence", country: "Italy", imageId: 170 },
+    { name: "Barcelona", country: "Spain", imageId: 180 },
+    { name: "Madrid", country: "Spain", imageId: 190 },
+    { name: "Valencia", country: "Spain", imageId: 200 },
+    { name: "Granada", country: "Spain", imageId: 210 },
+    { name: "Stockholm", country: "Sweden", imageId: 220 },
+    { name: "Copenhagen", country: "Denmark", imageId: 230 },
+    { name: "Helsinki", country: "Finland", imageId: 240 },
   ];
 
   const groupedByCountry = cities.reduce((acc, city) => {
@@ -33,10 +33,6 @@ export default function Cities() {
     acc[city.country].push(city);
     return acc;
   }, {} as Record<string, typeof cities>);
-
-  const getImageUrl = (cityName: string) => {
-    return `https://source.unsplash.com/400x250/?${cityName},city`;
-  };
 
   return (
     <div className="container mx-auto py-20 px-4">
@@ -49,17 +45,19 @@ export default function Cities() {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {citiesList.map((city) => (
                 <a key={city.name} href={`/search?city=${city.name}`} className="block group">
-                  <div className="relative overflow-hidden rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 bg-gray-200">
+                  <div className="relative overflow-hidden rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 bg-gray-300">
                     <img
-                      src={getImageUrl(city.name)}
+                      src={`https://picsum.photos/400/250?random=${city.imageId}`}
                       alt={city.name}
+                      width="400"
+                      height="250"
                       className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors duration-300 flex items-end">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/10 flex items-end">
                       <div className="p-4 w-full">
                         <p className="font-bold text-white text-lg">{city.name}</p>
-                        <p className="text-white/80 text-sm">{city.country}</p>
+                        <p className="text-white/90 text-sm">{city.country}</p>
                       </div>
                     </div>
                   </div>
