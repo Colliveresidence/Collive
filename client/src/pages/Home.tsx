@@ -257,7 +257,85 @@ export default function Home() {
                 Join thousands of students who have already found their perfect accommodation with Collive.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const formData = new FormData(e.currentTarget);
+
+                  await fetch("/api/student-lead", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      name: formData.get("name"),
+                      email: formData.get("email"),
+                      phone: formData.get("phone"),
+                      university: formData.get("university"),
+                      country: formData.get("country"),
+                      message: formData.get("message"),
+                      date: new Date().toISOString(),
+                    }),
+                  });
+
+                  alert(
+                    "Thank you! Our accommodation team will contact you shortly.",
+                  );
+                }}
+              >
+                <h2 className="text-xl font-bold mb-4 text-center">
+                  Find Student Accommodation
+                </h2>
+
+                <input
+                  name="name"
+                  placeholder="Full Name"
+                  required
+                  className="w-full border p-2 mb-3 rounded"
+                />
+
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="Email Address"
+                  required
+                  className="w-full border p-2 mb-3 rounded"
+                />
+
+                <input
+                  name="phone"
+                  placeholder="Phone (+Country Code)"
+                  required
+                  className="w-full border p-2 mb-3 rounded"
+                />
+
+                <input
+                  name="university"
+                  placeholder="University"
+                  className="w-full border p-2 mb-3 rounded"
+                />
+
+                <input
+                  name="country"
+                  placeholder="Country"
+                  className="w-full border p-2 mb-3 rounded"
+                />
+
+                <textarea
+                  name="message"
+                  placeholder="Tell us your accommodation requirements"
+                  className="w-full border p-2 mb-3 rounded"
+                ></textarea>
+
+                <button
+                  type="submit"
+                  className="w-full bg-blue-600 text-white p-2 rounded-lg font-semibold"
+                >
+                  Submit
+                </button>
+              </form>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
                 <Button
                   size="lg"
                   className="rounded-xl text-lg font-bold px-10 shadow-lg"
