@@ -15,18 +15,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { 
-  Search as SearchIcon, 
-  MapPin, 
-  Filter, 
-  Star, 
-  ChevronDown, 
-  Map as MapIcon, 
+import {
+  Search as SearchIcon,
+  MapPin,
+  Filter,
+  Star,
+  ChevronDown,
+  Map as MapIcon,
   LayoutGrid,
   Wifi,
   Wind,
   CheckCircle2,
-  X
+  X,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Property } from "@shared/schema";
@@ -55,21 +55,36 @@ const CITIES = [
   { name: "Granada", country: "Spain" },
   { name: "Stockholm", country: "Sweden" },
   { name: "Copenhagen", country: "Denmark" },
-  { name: "Helsinki", country: "Finland" }
+  { name: "Helsinki", country: "Finland" },
 ];
 
-const ROOM_TYPES = ["Private room", "Studio", "Shared room", "Dorm", "Student housing"];
+const ROOM_TYPES = ["Private room", "Studio", "Shared room"];
 
 export default function Search() {
-  const [, setLocation] = useLocation();
+  const [selectedCity, setSelectedCity] = useState<{
+    name: string;
+    country: string;
+  } | null>(null);
+  const [location, setLocation] = useLocation();
+  const params = new URLSearchParams(window.location.search);
+  const cityParam = params.get("city");
+
+  if (cityParam && !selectedCity) {
+    const foundCity = CITIES.find(
+      (c) => c.name.toLowerCase() === cityParam.toLowerCase(),
+    );
+    if (foundCity) {
+      setSelectedCity(foundCity);
+    }
+  }
   const [priceRange, setPriceRange] = useState([200, 2500]);
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState<{ name: string; country: string } | null>(null);
+
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
 
-  const { data: properties = [], isLoading } = useQuery({
+  const { data: properties, isLoading } = useQuery({
     queryKey: ["/api/properties", searchQuery],
     queryFn: () => api.getProperties(searchQuery || undefined),
   });
@@ -77,30 +92,41 @@ export default function Search() {
   // Calculate monthly price from weekly price (pricePerWeek * 4)
   const pricePerMonth = (price: number) => Math.round(price * 4);
 
-  const filtered = properties.filter(p => {
+  const filtered = (properties || []).filter((p) => {
     const monthlyPrice = pricePerMonth(p.pricePerWeek);
-    const priceMatch = monthlyPrice >= priceRange[0] && monthlyPrice <= priceRange[1];
-    
-    const cityMatch = !selectedCity || p.city.toLowerCase() === selectedCity.name.toLowerCase();
-    
-    const roomTypeMatch = selectedRoomTypes.length === 0 || 
-      selectedRoomTypes.some(type => p.roomType.toLowerCase().includes(type.toLowerCase()));
-    
-    const amenitiesMatch = selectedAmenities.length === 0 || 
-      selectedAmenities.every(amenity => p.amenities?.some(a => a.toLowerCase().includes(amenity.toLowerCase())));
+    const priceMatch =
+      monthlyPrice >= priceRange[0] && monthlyPrice <= priceRange[1];
+
+    const cityMatch =
+      !selectedCity || p.city.toLowerCase() === selectedCity.name.toLowerCase();
+
+    const roomTypeMatch =
+      selectedRoomTypes.length === 0 ||
+      selectedRoomTypes.some((type) =>
+        p.roomType.toLowerCase().includes(type.toLowerCase()),
+      );
+
+    const amenitiesMatch =
+      selectedAmenities.length === 0 ||
+      selectedAmenities.every((amenity) =>
+        p.amenities?.some((a) =>
+          a.toLowerCase().includes(amenity.toLowerCase()),
+        ),
+      );
 
     return priceMatch && cityMatch && roomTypeMatch && amenitiesMatch;
   });
-
   const toggleRoomType = (type: string) => {
-    setSelectedRoomTypes(prev => 
-      prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]
+    setSelectedRoomTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type],
     );
   };
 
   const toggleAmenity = (amenity: string) => {
-    setSelectedAmenities(prev => 
-      prev.includes(amenity) ? prev.filter(a => a !== amenity) : [...prev, amenity]
+    setSelectedAmenities((prev) =>
+      prev.includes(amenity)
+        ? prev.filter((a) => a !== amenity)
+        : [...prev, amenity],
     );
   };
 
@@ -111,9 +137,16 @@ export default function Search() {
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 no-scrollbar">
             {/* City Dropdown */}
             <DropdownMenu>
-              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-city" asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-2 whitespace-nowrap"
+                data-testid="filter-city"
+                asChild
+              >
                 <div className="cursor-pointer">
-                  {selectedCity ? `${selectedCity.name}` : "City"} <ChevronDown className="h-3 w-3" />
+                  {selectedCity ? `${selectedCity.name}` : "City"}{" "}
+                  <ChevronDown className="h-3 w-3" />
                 </div>
               </Button>
               <DropdownMenuContent align="start" className="w-56">
@@ -123,13 +156,19 @@ export default function Search() {
                   {CITIES.map((city) => (
                     <DropdownMenuItem
                       key={city.name}
-                      onClick={() => setSelectedCity(selectedCity?.name === city.name ? null : city)}
+                      onClick={() =>
+                        setSelectedCity(
+                          selectedCity?.name === city.name ? null : city,
+                        )
+                      }
                       data-testid={`dropdown-city-${city.name}`}
                       className="flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex flex-col">
                         <span className="font-medium">{city.name}</span>
-                        <span className="text-xs text-muted-foreground">{city.country}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {city.country}
+                        </span>
                       </div>
                       {selectedCity?.name === city.name && (
                         <span className="text-primary">✓</span>
@@ -142,7 +181,13 @@ export default function Search() {
 
             {/* Price Dropdown */}
             <DropdownMenu>
-              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-price" asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-2 whitespace-nowrap"
+                data-testid="filter-price"
+                asChild
+              >
                 <div className="cursor-pointer">
                   Price <ChevronDown className="h-3 w-3" />
                 </div>
@@ -152,12 +197,14 @@ export default function Search() {
                 <DropdownMenuSeparator />
                 <div className="px-4 py-4 space-y-4">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm font-semibold text-primary">€{priceRange[0]} - €{priceRange[1]}</span>
+                    <span className="text-sm font-semibold text-primary">
+                      €{priceRange[0]} - €{priceRange[1]}
+                    </span>
                   </div>
-                  <Slider 
-                    defaultValue={[200, 2500]} 
-                    max={2500} 
-                    step={50} 
+                  <Slider
+                    defaultValue={[200, 2500]}
+                    max={2500}
+                    step={50}
                     value={priceRange}
                     onValueChange={setPriceRange}
                     className="my-4"
@@ -173,7 +220,13 @@ export default function Search() {
 
             {/* Room Type Dropdown */}
             <DropdownMenu>
-              <Button variant="outline" size="sm" className="rounded-full gap-2 whitespace-nowrap" data-testid="filter-room" asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-2 whitespace-nowrap"
+                data-testid="filter-room"
+                asChild
+              >
                 <div className="cursor-pointer">
                   Room Type <ChevronDown className="h-3 w-3" />
                 </div>
@@ -195,26 +248,31 @@ export default function Search() {
             </DropdownMenu>
 
             <div className="h-4 w-px bg-border mx-1 hidden md:block" />
-            <Button variant="outline" size="sm" className="rounded-full gap-2 hidden md:flex" data-testid="filter-all">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full gap-2 hidden md:flex"
+              data-testid="filter-all"
+            >
               <Filter className="h-3 w-3" /> Filters
             </Button>
           </div>
 
           <div className="flex items-center bg-muted rounded-lg p-1">
-            <Button 
-              variant={viewMode === 'grid' ? 'secondary' : 'ghost'} 
-              size="sm" 
+            <Button
+              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              size="sm"
               className="h-8 gap-2 rounded-md"
-              onClick={() => setViewMode('grid')}
+              onClick={() => setViewMode("grid")}
               data-testid="view-grid"
             >
               <LayoutGrid className="h-4 w-4" /> Grid
             </Button>
-            <Button 
-              variant={viewMode === 'map' ? 'secondary' : 'ghost'} 
-              size="sm" 
+            <Button
+              variant={viewMode === "map" ? "secondary" : "ghost"}
+              size="sm"
               className="h-8 gap-2 rounded-md"
-              onClick={() => setViewMode('map')}
+              onClick={() => setViewMode("map")}
               data-testid="view-map"
             >
               <MapIcon className="h-4 w-4" /> Map
@@ -226,12 +284,14 @@ export default function Search() {
       <div className="container mx-auto px-4 py-6 flex flex-col md:flex-row gap-8 flex-1">
         <aside className="hidden md:block w-72 flex-shrink-0 space-y-8 h-fit sticky top-36">
           <section>
-            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Location</h3>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">
+              Location
+            </h3>
             <div className="relative mb-4">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Search city or university..." 
-                className="pl-9 rounded-xl" 
+              <Input
+                placeholder="Search city or university..."
+                className="pl-9 rounded-xl"
                 data-testid="input-search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -239,8 +299,10 @@ export default function Search() {
             </div>
             {selectedCity && (
               <div className="mb-4 flex items-center justify-between gap-2 bg-primary/10 px-3 py-2 rounded-lg">
-                <span className="text-sm font-medium text-primary">{selectedCity.name}, {selectedCity.country}</span>
-                <button 
+                <span className="text-sm font-medium text-primary">
+                  {selectedCity.name}, {selectedCity.country}
+                </span>
+                <button
                   onClick={() => setSelectedCity(null)}
                   className="text-primary hover:bg-primary/20 p-1 rounded"
                   data-testid="clear-city-filter"
@@ -250,17 +312,28 @@ export default function Search() {
               </div>
             )}
             <div className="space-y-2 max-h-48 overflow-y-auto">
-              {CITIES.map(city => (
-                <label key={city.name} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox 
+              {CITIES.map((city) => (
+                <label
+                  key={city.name}
+                  className="flex items-center gap-3 cursor-pointer group"
+                >
+                  <Checkbox
                     checked={selectedCity?.name === city.name}
-                    onCheckedChange={() => setSelectedCity(selectedCity?.name === city.name ? null : city)}
-                    className="rounded-md" 
+                    onCheckedChange={() =>
+                      setSelectedCity(
+                        selectedCity?.name === city.name ? null : city,
+                      )
+                    }
+                    className="rounded-md"
                     data-testid={`checkbox-city-${city.name}`}
                   />
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{city.name}</span>
-                    <span className="text-xs text-muted-foreground">{city.country}</span>
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">
+                      {city.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {city.country}
+                    </span>
                   </div>
                 </label>
               ))}
@@ -269,13 +342,17 @@ export default function Search() {
 
           <section>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">Price per month</h3>
-              <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-full">€{priceRange[0]} - €{priceRange[1]}</span>
+              <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground">
+                Price per month
+              </h3>
+              <span className="text-xs font-bold text-primary px-2 py-1 bg-primary/10 rounded-full">
+                €{priceRange[0]} - €{priceRange[1]}
+              </span>
             </div>
-            <Slider 
-              defaultValue={[200, 2500]} 
-              max={2500} 
-              step={50} 
+            <Slider
+              defaultValue={[200, 2500]}
+              max={2500}
+              step={50}
               value={priceRange}
               onValueChange={setPriceRange}
               className="my-6"
@@ -288,40 +365,59 @@ export default function Search() {
           </section>
 
           <section>
-            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Room Type</h3>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">
+              Room Type
+            </h3>
             <div className="space-y-3">
-              {ROOM_TYPES.map(type => (
-                <label key={type} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox 
+              {ROOM_TYPES.map((type) => (
+                <label
+                  key={type}
+                  className="flex items-center gap-3 cursor-pointer group"
+                >
+                  <Checkbox
                     checked={selectedRoomTypes.includes(type)}
                     onCheckedChange={() => toggleRoomType(type)}
                     className="rounded-md"
                     data-testid={`checkbox-room-${type}`}
                   />
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{type}</span>
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">
+                    {type}
+                  </span>
                 </label>
               ))}
             </div>
           </section>
 
           <section>
-            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">Popular Amenities</h3>
+            <h3 className="font-bold text-sm uppercase tracking-wider text-muted-foreground mb-4">
+              Popular Amenities
+            </h3>
             <div className="space-y-3">
               {[
-                { label: 'WiFi', icon: <Wifi className="h-4 w-4" /> },
-                { label: 'AC', icon: <Wind className="h-4 w-4" /> },
-                { label: 'Bills Included', icon: <CheckCircle2 className="h-4 w-4" /> }
-              ].map(amenity => (
-                <label key={amenity.label} className="flex items-center gap-3 cursor-pointer group">
-                  <Checkbox 
+                { label: "WiFi", icon: <Wifi className="h-4 w-4" /> },
+                { label: "AC", icon: <Wind className="h-4 w-4" /> },
+                {
+                  label: "Bills Included",
+                  icon: <CheckCircle2 className="h-4 w-4" />,
+                },
+              ].map((amenity) => (
+                <label
+                  key={amenity.label}
+                  className="flex items-center gap-3 cursor-pointer group"
+                >
+                  <Checkbox
                     checked={selectedAmenities.includes(amenity.label)}
                     onCheckedChange={() => toggleAmenity(amenity.label)}
                     className="rounded-md"
                     data-testid={`checkbox-amenity-${amenity.label}`}
                   />
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">{amenity.icon}</span>
-                    <span className="text-sm font-medium group-hover:text-primary transition-colors">{amenity.label}</span>
+                    <span className="text-muted-foreground">
+                      {amenity.icon}
+                    </span>
+                    <span className="text-sm font-medium group-hover:text-primary transition-colors">
+                      {amenity.label}
+                    </span>
                   </div>
                 </label>
               ))}
@@ -330,15 +426,25 @@ export default function Search() {
         </aside>
 
         <div className="flex-1">
-          {viewMode === 'grid' ? (
+          {viewMode === "grid" ? (
             <div className="space-y-6">
               <div className="flex justify-between items-end">
                 <div>
-                  <h1 className="text-2xl font-bold font-display tracking-tight" data-testid="text-results-title">
-                    {searchQuery ? `Results for "${searchQuery}"` : "All Student Accommodations"}
+                  <h1
+                    className="text-2xl font-bold font-display tracking-tight"
+                    data-testid="text-results-title"
+                  >
+                    {searchQuery
+                      ? `Results for "${searchQuery}"`
+                      : "All Listings"}
                   </h1>
-                  <p className="text-muted-foreground text-sm" data-testid="text-results-count">
-                    {isLoading ? "Loading..." : `${filtered.length} properties found`}
+                  <p
+                    className="text-muted-foreground text-sm"
+                    data-testid="text-results-count"
+                  >
+                    {isLoading
+                      ? "Loading..."
+                      : `${filtered.length} properties found`}
                   </p>
                 </div>
                 <div className="hidden md:flex items-center gap-2 text-sm font-medium">
@@ -351,7 +457,7 @@ export default function Search() {
 
               {isLoading ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {[1,2,3,4,5,6].map(i => (
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="rounded-3xl overflow-hidden border">
                       <Skeleton className="aspect-[4/3] w-full" />
                       <div className="p-5 space-y-3">
@@ -364,22 +470,24 @@ export default function Search() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {filtered.map(prop => (
-                    <div 
-                      key={prop.id} 
-                      className="bg-card rounded-3xl overflow-hidden border border-border/50 shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer" 
+                  {filtered.map((prop) => (
+                    <div
+                      key={prop.id}
+                      className="bg-card rounded-3xl overflow-hidden border border-border/50 shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer"
                       onClick={() => setLocation(`/property/${prop.id}`)}
                       data-testid={`card-property-${prop.id}`}
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
                         {prop.imageUrl ? (
-                          <img 
-                            src={prop.imageUrl} 
-                            alt={prop.title} 
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
+                          <img
+                            src={prop.imageUrl}
+                            alt={prop.title}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Image</div>
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                            No Image
+                          </div>
                         )}
                         <div className="absolute top-4 left-4 flex gap-2">
                           <Badge className="bg-white/90 backdrop-blur-md text-foreground hover:bg-white/90 border-none shadow-sm font-bold text-[10px] uppercase">
@@ -395,34 +503,51 @@ export default function Search() {
                           </div>
                         )}
                       </div>
-                      
+
                       <div className="p-5">
-                        <h3 className="font-bold text-lg font-display tracking-tight leading-tight line-clamp-1" data-testid={`text-title-${prop.id}`}>
+                        <h3
+                          className="font-bold text-lg font-display tracking-tight leading-tight line-clamp-1"
+                          data-testid={`text-title-${prop.id}`}
+                        >
                           {prop.title}
                         </h3>
-                        
+
                         <div className="flex items-center gap-3 text-sm text-muted-foreground my-2">
-                          <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {prop.city}, {prop.country}</span>
+                          <span className="flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5" /> {prop.city},{" "}
+                            {prop.country}
+                          </span>
                         </div>
 
                         {prop.amenities && prop.amenities.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mb-4">
-                            {prop.amenities.slice(0, 3).map(tag => (
-                              <span key={tag} className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-muted rounded-md text-muted-foreground">
+                            {prop.amenities.slice(0, 3).map((tag) => (
+                              <span
+                                key={tag}
+                                className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-muted rounded-md text-muted-foreground"
+                              >
                                 {tag}
                               </span>
                             ))}
                           </div>
                         )}
-                        
+
                         <div className="pt-4 border-t border-border/50 flex justify-between items-center">
                           <div className="flex flex-col">
-                            <span className="text-2xl font-black text-primary" data-testid={`text-price-${prop.id}`}>
+                            <span
+                              className="text-2xl font-black text-primary"
+                              data-testid={`text-price-${prop.id}`}
+                            >
                               €{pricePerMonth(prop.pricePerWeek)}
                             </span>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">per month</span>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                              per month
+                            </span>
                           </div>
-                          <Button className="rounded-xl font-bold px-6 shadow-md shadow-primary/20" data-testid={`button-view-${prop.id}`}>
+                          <Button
+                            className="rounded-xl font-bold px-6 shadow-md shadow-primary/20"
+                            data-testid={`button-view-${prop.id}`}
+                          >
                             Details
                           </Button>
                         </div>
@@ -433,10 +558,14 @@ export default function Search() {
               )}
 
               {!isLoading && filtered.length === 0 && (
-                <div className="text-center py-20">
-                  <SearchIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-xl font-bold mb-2">No properties found</h3>
-                  <p className="text-muted-foreground">Try adjusting your filters or search terms.</p>
+                <div className="text-center py-24">
+                  <SearchIcon className="h-12 w-12 text-muted-foreground mx-auto mb-6" />
+                  <h3 className="text-xl font-bold mb-2">
+                    No properties available yet
+                  </h3>
+                  <p className="text-muted-foreground max-w-md mx-auto">
+                    Listings will appear here once properties are added to the platform.
+                  </p>
                 </div>
               )}
             </div>
@@ -447,18 +576,27 @@ export default function Search() {
                   <div className="bg-primary/10 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 text-primary">
                     <MapIcon className="h-8 w-8" />
                   </div>
-                  <h2 className="text-2xl font-bold mb-4 font-display">Interactive Map</h2>
+                  <h2 className="text-2xl font-bold mb-4 font-display">
+                    Interactive Map
+                  </h2>
                   <p className="text-muted-foreground mb-6">
-                    Visualize all {filtered.length} properties to find the perfect location relative to your campus.
+                    Visualize all {filtered.length} properties to find the
+                    perfect location relative to your campus.
                   </p>
                   <div className="flex flex-wrap gap-2 justify-center">
-                    {filtered.slice(0, 6).map(p => (
-                      <div key={p.id} className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white shadow-lg">
+                    {filtered.slice(0, 6).map((p) => (
+                      <div
+                        key={p.id}
+                        className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-[10px] font-bold text-white shadow-lg"
+                      >
                         €{pricePerMonth(p.pricePerWeek)}
                       </div>
                     ))}
                   </div>
-                  <Button className="mt-8 w-full font-bold py-6 rounded-2xl" onClick={() => setViewMode('grid')}>
+                  <Button
+                    className="mt-8 w-full font-bold py-6 rounded-2xl"
+                    onClick={() => setViewMode("grid")}
+                  >
                     Switch to Grid View
                   </Button>
                 </div>

@@ -3,21 +3,17 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Search,
   MapPin,
   Building,
-  GraduationCap,
   ArrowRight,
   ShieldCheck,
   Clock,
   HeartHandshake,
-  Star,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { api } from "@/lib/api";
-import heroIllustration from "../assets/hero-illustration.png";
 import city1 from "../assets/city-1_1.jpg";
 import city2 from "../assets/city-1_2.jpg";
 import city3 from "../assets/city-1_3.jpg";
@@ -26,7 +22,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const [searchValue, setSearchValue] = useState("");
 
-  const { data: featuredProperties = [], isLoading } = useQuery({
+  const { data: featuredProperties = [] } = useQuery({
     queryKey: ["/api/properties"],
     queryFn: () => api.getProperties(),
   });
@@ -35,6 +31,27 @@ export default function Home() {
     e.preventDefault();
     setLocation(`/search`);
   };
+
+  const cities = [
+    {
+      name: "Barcelona, Spain",
+      img: city1,
+      uni: "4 Universities",
+      price: "From €450/mo",
+    },
+    {
+      name: "Berlin, Germany",
+      img: city2,
+      uni: "6 Universities",
+      price: "From €500/mo",
+    },
+    {
+      name: "Amsterdam, Netherlands",
+      img: city3,
+      uni: "3 Universities",
+      price: "From €600/mo",
+    },
+  ];
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -46,15 +63,13 @@ export default function Home() {
             <div className="flex-1 text-center lg:text-left">
               <div className="inline-flex items-center rounded-full border bg-background/50 px-3 py-1 text-sm text-primary font-medium mb-6 backdrop-blur-sm">
                 <span className="flex h-2 w-2 rounded-full bg-secondary mr-2"></span>
-                Trusted by 50,000+ students worldwide
+                Empowering Students Worldwide
               </div>
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tight text-foreground mb-6 leading-tight">
-                Find Your <span className="text-primary">Student Home</span>{" "}
-                Abroad
+                Find Your Home Away From Home
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto lg:mx-0">
-                Safe, verified, and close to your university. Book your perfect
-                accommodation before you even pack your bags.
+                Discover verified student housing, coliving spaces, and shared apartments in 1,200+ cities worldwide. Book safely with Collive.
               </p>
 
               {/* Search Box */}
@@ -69,6 +84,8 @@ export default function Home() {
                       type="text"
                       placeholder="Search city, university, or country..."
                       className="border-0 bg-transparent p-0 text-base focus-visible:ring-0 shadow-none h-auto"
+                      value={searchValue}
+                      onChange={(e) => setSearchValue(e.target.value)}
                     />
                   </div>
                   <Button
@@ -83,15 +100,13 @@ export default function Home() {
 
               <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-sm font-medium text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4 text-green-500" /> Verified
-                  Hosts
+                  <ShieldCheck className="h-4 w-4 text-green-500" /> Verified Hosts
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="h-4 w-4 text-blue-500" /> 24/7 Support
                 </span>
                 <span className="flex items-center gap-1">
-                  <HeartHandshake className="h-4 w-4 text-red-500" /> Easy
-                  Booking
+                  <HeartHandshake className="h-4 w-4 text-red-500" /> Easy Booking
                 </span>
               </div>
             </div>
@@ -99,40 +114,30 @@ export default function Home() {
             <div className="flex-1 relative w-full max-w-lg lg:max-w-none">
               <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-white border-8 border-white transform rotate-2 hover:rotate-0 transition-transform duration-500">
                 <img
-                  src={heroIllustration}
-                  alt="Students studying together"
-                  className="w-full h-auto object-cover"
+                  src={city1}
+                  alt="Student housing hero"
+                  className="w-full h-auto"
                 />
               </div>
-              <div
-                className="absolute -bottom-6 -left-6 bg-card rounded-2xl p-4 shadow-xl border animate-slide-up"
-                style={{ animationDelay: "0.2s" }}
-              >
+              <div className="absolute top-1/4 -left-20 bg-white rounded-2xl p-4 shadow-xl border border-border">
                 <div className="flex items-center gap-3">
                   <div className="bg-green-100 p-2 rounded-full">
                     <MapPin className="h-5 w-5 text-green-600" />
                   </div>
                   <div>
                     <p className="text-sm font-bold">1,200+ Cities</p>
-                    <p className="text-xs text-muted-foreground">
-                      Across Europe & US
-                    </p>
+                    <p className="text-xs text-muted-foreground">Find worldwide</p>
                   </div>
                 </div>
               </div>
-              <div
-                className="absolute -top-6 -right-6 bg-card rounded-2xl p-4 shadow-xl border animate-slide-up"
-                style={{ animationDelay: "0.4s" }}
-              >
+              <div className="absolute bottom-1/4 -right-20 bg-white rounded-2xl p-4 shadow-xl border border-border">
                 <div className="flex items-center gap-3">
                   <div className="bg-blue-100 p-2 rounded-full">
                     <Building className="h-5 w-5 text-blue-600" />
                   </div>
                   <div>
                     <p className="text-sm font-bold">50k+ Rooms</p>
-                    <p className="text-xs text-muted-foreground">
-                      Ready to book
-                    </p>
+                    <p className="text-xs text-muted-foreground">Ready to book</p>
                   </div>
                 </div>
               </div>
@@ -150,7 +155,7 @@ export default function Home() {
                 Explore Popular Cities
               </h2>
               <p className="text-muted-foreground">
-                Find the best student communities across the globe.
+                Find the best coliving and rental homes across the globe.
               </p>
             </div>
             <Link href="/cities">
@@ -164,50 +169,28 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                name: "Barcelona, Spain",
-                img: city1,
-                uni: "4 Universities",
-                price: "From €450/mo",
-              },
-              {
-                name: "Berlin, Germany",
-                img: city2,
-                uni: "6 Universities",
-                price: "From €500/mo",
-              },
-              {
-                name: "Amsterdam, Germany",
-                img: city3,
-                uni: "3 Universities",
-                price: "From €600/mo",
-              },
-            ].map((city, i) => (
-              <div
-                key={i}
-                className="group cursor-pointer relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all"
-              >
-                <div className="aspect-[4/3] w-full relative">
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
-                  <img
-                    src={city.img}
-                    alt={city.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="absolute bottom-0 left-0 w-full p-6 z-20">
-                  <h3 className="text-2xl font-bold text-white mb-2">
-                    {city.name}
-                  </h3>
-                  <div className="flex gap-4 text-white/80 text-sm font-medium">
-                    <span className="flex items-center gap-1">
-                      <GraduationCap className="h-4 w-4" /> {city.uni}
-                    </span>
-                    <span>{city.price}</span>
+            {cities.map((city, i) => (
+              <Link key={i} href={`/search?city=${city.name.split(",")[0]}`}>
+                <div className="group cursor-pointer relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all">
+                  <div className="aspect-[4/3] w-full relative">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                    <img
+                      src={city.img}
+                      alt={city.name}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="absolute bottom-0 left-0 w-full p-6 z-20">
+                    <h3 className="text-2xl font-bold text-white mb-2">
+                      {city.name}
+                    </h3>
+                    <div className="flex gap-4 text-white/80 text-sm font-medium">
+                      <span>{city.uni}</span>
+                      <span>{city.price}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -232,28 +215,27 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold mb-3">100% Verified Places</h3>
               <p className="text-primary-foreground/80">
-                Every listing is physically checked or verified by our team.
-                What you see is what you get.
+                Every listing is physically checked or verified by our team. What you see is what you get.
               </p>
             </div>
+
             <div className="bg-primary-foreground/10 p-8 rounded-3xl backdrop-blur-sm border border-primary-foreground/20">
-              <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 -transform rotate-3">
+              <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
                 <Clock className="h-8 w-8" />
               </div>
               <h3 className="text-xl font-bold mb-3">Secure Booking</h3>
               <p className="text-primary-foreground/80">
-                We hold your first month's rent until 48 hours after you move in
-                to ensure everything is perfect.
+                We hold your first month's rent until 48 hours after you move in to ensure everything is perfect.
               </p>
             </div>
+
             <div className="bg-primary-foreground/10 p-8 rounded-3xl backdrop-blur-sm border border-primary-foreground/20">
               <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
                 <HeartHandshake className="h-8 w-8" />
               </div>
               <h3 className="text-xl font-bold mb-3">Student Support</h3>
               <p className="text-primary-foreground/80">
-                Our multi-lingual support team is here to help you 7 days a
-                week, from booking to moving out.
+                Our multi-lingual support team is here to help you 7 days a week, from booking to moving out.
               </p>
             </div>
           </div>
@@ -272,90 +254,10 @@ export default function Home() {
                 Ready to find your student home?
               </h2>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                Join thousands of students who have already found their perfect
-                accommodation with Collive.
+                Join thousands of students who have already found their perfect accommodation with Collive.
               </p>
-              <form
-                className="bg-white p-6 rounded-xl shadow-lg max-w-md mx-auto mt-6"
-                onSubmit={async (e) => {
-                  e.preventDefault();
 
-                  const formData = new FormData(e.currentTarget);
-
-                  await fetch("/api/student-lead", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                      name: formData.get("name"),
-                      email: formData.get("email"),
-                      phone: formData.get("phone"),
-                      university: formData.get("university"),
-                      country: formData.get("country"),
-                      message: formData.get("message"),
-                      date: new Date().toISOString(),
-                    }),
-                  });
-
-                  alert(
-                    "Thank you! Our accommodation team will contact you shortly.",
-                  );
-                }}
-              >
-                <h2 className="text-xl font-bold mb-4 text-center">
-                  Find Student Accommodation
-                </h2>
-
-                <input
-                  name="name"
-                  placeholder="Full Name"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="Email Address"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="phone"
-                  placeholder="Phone (+Country Code)"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="university"
-                  placeholder="University"
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="country"
-                  placeholder="Country"
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <textarea
-                  name="message"
-                  placeholder="Tell us your accommodation requirements"
-                  className="w-full border p-2 mb-3 rounded"
-                ></textarea>
-
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 text-white p-2 rounded-lg font-semibold"
-                >
-                  Submit
-                </button>
-              </form>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button
                   size="lg"
                   className="rounded-xl text-lg font-bold px-10 shadow-lg"
