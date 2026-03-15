@@ -82,6 +82,31 @@ export default function Search() {
   const [priceRange, setPriceRange] = useState([200, 2500]);
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
   const [searchQuery, setSearchQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<any[]>([]);
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+
+    const query = value.toLowerCase();
+
+    const cityMatches = CITIES.filter((c) =>
+      c.name.toLowerCase().includes(query),
+    );
+
+    const universityMatches = universities.filter((u) =>
+      u.name.toLowerCase().includes(query),
+    );
+
+    setSuggestions([...cityMatches, ...universityMatches]);
+  };
+
+  const handleSelect = (item: any) => {
+    if (item.city) {
+      const slug = item.name.toLowerCase().replace(/\s+/g, "-");
+      setLocation(`/university/${slug}`);
+    } else {
+      setLocation(`/search?city=${item.name}`);
+    }
+  };
 
   const [selectedRoomTypes, setSelectedRoomTypes] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
@@ -291,47 +316,29 @@ export default function Search() {
             </h3>
             <div className="relative mb-4">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <div className="relative mb-4">
-                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-
-                <Input
-                  placeholder="Search city or university..."
-                  className="pl-9 rounded-xl"
-                  data-testid="input-search"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setSearchQuery(value);
-
-                    const search = value.toLowerCase();
-
-                    // detect city
-                    const cityMatch = CITIES.find(
-                      (c) => c.name.toLowerCase() === search,
-                    );
-
-                    if (cityMatch) {
-                      setSelectedCity(cityMatch);
-                      setLocation(`/search?city=${cityMatch.name}`);
-                      return;
-                    }
-
-                    // detect university
-                    const uniMatch = universities.find(
-                      (u) => u.name.toLowerCase() === search,
-                    );
-
-                    if (uniMatch) {
-                      const slug = uniMatch.name
-                        .toLowerCase()
-                        .replace(/\s+/g, "-");
-
-                      setLocation(`/university/${slug}`);
-                      return;
-                    }
-                  }}
-                />
-              </div>
+              <Input
+                placeholder="Search city or university..."
+                className="pl-9 rounded-xl"
+                data-testid="input-search"
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+              />
+              {suggestions.length > 0 && (
+                <div className="absolute bg-white border rounded-lg shadow-md mt-1 w-full z-50">
+                  {suggestions.slice(0, 6).map((item, index) => (
+                    <div
+                      key={index}
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                      onClick={() => handleSelect(item)}
+                    >
+                      {item.name}
+                      <span className="text-xs text-gray-500 ml-2">
+                        {item.city ? item.city : item.country}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             {selectedCity && (
               <div className="mb-4 flex items-center justify-between gap-2 bg-primary/10 px-3 py-2 rounded-lg">
