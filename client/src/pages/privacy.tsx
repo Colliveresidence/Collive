@@ -41,7 +41,8 @@ export default function Privacy() {
 
       <h2 className="text-xl font-semibold mt-6 mb-2">Contact</h2>
       <p className="text-muted-foreground">
-        For privacy-related questions contact: info@colliveresidence.com
+        For privacy-related questions contact:
+        info@collivestudentaccommodation.com
       </p>
     </div>
   );

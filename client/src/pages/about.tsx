@@ -34,7 +34,7 @@ export default function About() {
       <h2 className="text-xl font-semibold mt-6 mb-2">Contact</h2>
 
       <p className="text-muted-foreground">
-        Email: support@colliveresidence.com
+        Email: info@collivestudentaccommodation.com
       </p>
     </div>
   );

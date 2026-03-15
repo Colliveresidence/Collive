@@ -14,7 +14,7 @@ export default function OwnerSupport() {
       </p>
 
       <p className="text-muted-foreground">
-        Email: <strong>owners@colliveresidence.com</strong>
+        Email: <strong>info@collivestudentaccommodation.com</strong>
       </p>
     </div>
   );

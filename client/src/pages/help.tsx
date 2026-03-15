@@ -26,7 +26,7 @@ export default function Help() {
 
       <h2 className="text-xl font-semibold mt-6 mb-2">Need more help?</h2>
       <p className="text-muted-foreground">
-        Contact us at support@colliveresidence.com
+        Contact us at info@collivestudentaccommodation.com
       </p>
     </div>
   );

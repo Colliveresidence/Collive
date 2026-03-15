@@ -76,7 +76,6 @@ export class DatabaseStorage implements IStorage {
     city?: string;
     search?: string;
   }): Promise<Property[]> {
-    await db.delete(properties);
     let query = db.select().from(properties);
 
     if (filters?.city) {
