@@ -13,6 +13,13 @@ import StudentDashboard from "@/pages/StudentDashboard";
 import OwnerDashboard from "@/pages/OwnerDashboard";
 import AdminPanel from "@/pages/AdminPanel";
 import NotFound from "@/pages/not-found";
+import Help from "@/pages/help";
+import HowToBook from "@/pages/how-to-book";
+import StudentGuides from "@/pages/student-guides";
+import OwnerPolicies from "@/pages/owner-policies";
+import Pricing from "@/pages/pricing";
+import OwnerSupport from "@/pages/owner-support";
+import Privacy from "@/pages/privacy";
 
 import Cities from "./pages/Cities";
 function Router() {

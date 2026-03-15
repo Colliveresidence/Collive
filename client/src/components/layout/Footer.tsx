@@ -28,34 +28,34 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground mb-4">For Students</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/search" className="hover:text-primary transition-colors">Find Housing</Link></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">How to Book</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Student Guides</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Help Center</span></li>
+            <h3 className="font-semibold mb-4">For Students</h3>
+            <ul className="space-y-2 text-muted-foreground">
+              <li><Link href="/search">Find Housing</Link></li>
+              <li><Link href="/how-to-book">How to Book</Link></li>
+              <li><Link href="/student-guides">Student Guides</Link></li>
+              <li><Link href="/help">Help Center</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground mb-4">For Owners</h3>
-            <ul className="space-y-2 text-sm">
-              <li><Link href="/dashboard/owner" className="hover:text-primary transition-colors">List Your Property</Link></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Owner Policies</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Pricing</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Owner Support</span></li>
+            <h3 className="font-semibold mb-4">For Owners</h3>
+            <ul className="space-y-2 text-muted-foreground">
+              <li><Link href="/list-property">List Your Property</Link></li>
+              <li><Link href="/owner-policies">Owner Policies</Link></li>
+              <li><Link href="/pricing">Pricing</Link></li>
+              <li><Link href="/owner-support">Owner Support</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="font-semibold text-foreground mb-4">Company</h3>
-            <ul className="space-y-2 text-sm">
-              <li><span className="hover:text-primary transition-colors cursor-pointer">About Us</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Careers</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Terms of Service</span></li>
-              <li><span className="hover:text-primary transition-colors cursor-pointer">Privacy Policy</span></li>
-            </ul>
-          </div>
+        <div>
+          <h3 className="font-semibold mb-4">Company</h3>
+          <ul className="space-y-2 text-muted-foreground">
+            <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/careers">Careers</Link></li>
+            <li><Link href="/terms">Terms of Service</Link></li>
+            <li><Link href="/privacy">Privacy Policy</Link></li>
+          </ul>
+        </div>
         </div>
 
         <div className="mt-12 pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
