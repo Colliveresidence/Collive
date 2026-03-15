@@ -206,6 +206,8 @@ export default function Home() {
                     body: JSON.stringify({
                       name: formData.get("name"),
                       email: formData.get("email"),
+                      countryCode: formData.get("countryCode"),
+                      phoneNumber: formData.get("phoneNumber"),
                       university: formData.get("university"),
                       city: formData.get("city"),
                       budget: formData.get("budget"),
@@ -244,6 +246,28 @@ export default function Home() {
                   required
                   className="rounded-xl"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Country Code</label>
+                  <Input
+                    type="text"
+                    name="countryCode"
+                    placeholder="+1"
+                    className="rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">Phone Number</label>
+                  <Input
+                    type="tel"
+                    name="phoneNumber"
+                    placeholder="Your phone number"
+                    className="rounded-xl"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
