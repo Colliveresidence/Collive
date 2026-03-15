@@ -12,7 +12,7 @@ export default function OwnerSupport() {
         If you need help with listings, pricing, or bookings, contact us at:
       </p>
 
-      <p className="font-semibold mt-4">owners@colliveresidence.com</p>
+      <p className="font-semibold mt-4">info@colliveresidence.com</p>
     </div>
   );
 }
