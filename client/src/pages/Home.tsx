@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
-import { universities } from "../../universities";
+import { universities } from "../../../universities";
 import { api } from "@/lib/api";
 
 import { Button } from "@/components/ui/button";
