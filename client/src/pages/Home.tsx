@@ -1,9 +1,13 @@
-import { europeCities } from "../data/europeCities";
-import { useLocation, Link } from "wouter";
 import { useState } from "react";
+import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+
+import { universities } from "../../universities";
+import { api } from "@/lib/api";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
 import {
   Search,
   MapPin,
@@ -13,7 +17,7 @@ import {
   Clock,
   HeartHandshake,
 } from "lucide-react";
-import { api } from "@/lib/api";
+
 import city1 from "../assets/city-1_1.jpg";
 import city2 from "../assets/city-1_2.jpg";
 import city3 from "../assets/city-1_3.jpg";
@@ -29,7 +33,41 @@ export default function Home() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setLocation(`/search`);
+
+    const query = searchValue.trim().toLowerCase();
+
+    if (!query) {
+      setLocation("/search");
+      return;
+    }
+
+    const cities = [
+      "berlin",
+      "munich",
+      "paris",
+      "amsterdam",
+      "barcelona",
+      "milan",
+      "rome",
+    ];
+
+    const cityMatch = cities.find((c) => c === query);
+
+    const uniMatch = universities.find((u) => u.name.toLowerCase() === query);
+
+    if (cityMatch) {
+      setLocation(`/search?city=${cityMatch}`);
+      return;
+    }
+
+    if (uniMatch) {
+      const slug = uniMatch.name.toLowerCase().replace(/\s+/g, "-");
+
+      setLocation(`/university/${slug}`);
+      return;
+    }
+
+    setLocation(`/search?q=${query}`);
   };
 
   const cities = [
@@ -55,315 +93,85 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
+      {/* HERO SECTION */}
       <section className="relative pt-20 pb-24 md:pt-32 md:pb-36 overflow-hidden bg-background">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/5 to-secondary/10 z-0"></div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center gap-12">
-            <div className="flex-1 text-center lg:text-left">
-              <div className="inline-flex items-center rounded-full border bg-background/50 px-3 py-1 text-sm text-primary font-medium mb-6 backdrop-blur-sm">
-                <span className="flex h-2 w-2 rounded-full bg-secondary mr-2"></span>
-                Empowering Students Worldwide
-              </div>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tight text-foreground mb-6 leading-tight">
-                Find Your Home Away From Home
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto lg:mx-0">
-                Discover verified student housing, coliving spaces, and shared
-                apartments in 1,200+ cities worldwide. Book safely with Collive.
-              </p>
+        <div className="container mx-auto px-4">
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
+            Find Your Home Away From Home
+          </h1>
 
-              {/* Search Box */}
-              <div className="bg-card p-2 rounded-2xl shadow-xl max-w-3xl mx-auto lg:mx-0 border border-border/50">
-                <form
-                  onSubmit={handleSearch}
-                  className="flex flex-col md:flex-row gap-2"
-                >
-                  <div className="flex-1 flex items-center bg-muted/50 rounded-xl px-4 py-3">
-                    <Search className="h-5 w-5 text-muted-foreground mr-3" />
-                    <Input
-                      type="text"
-                      placeholder="Search city, university, or country..."
-                      className="border-0 bg-transparent p-0 text-base focus-visible:ring-0 shadow-none h-auto"
-                      value={searchValue}
-                      onChange={(e) => setSearchValue(e.target.value)}
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="rounded-xl font-bold text-base h-auto py-3 md:py-0 px-8 shadow-md hover:shadow-lg transition-all"
-                  >
-                    Find Housing
-                  </Button>
-                </form>
-              </div>
+          <p className="text-lg text-muted-foreground mb-8">
+            Discover verified student housing across Europe.
+          </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-sm font-medium text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4 text-green-500" /> Verified
-                  Hosts
-                </span>
-                <span className="flex items-center gap-1">
-                  <Clock className="h-4 w-4 text-blue-500" /> 24/7 Support
-                </span>
-                <span className="flex items-center gap-1">
-                  <HeartHandshake className="h-4 w-4 text-red-500" /> Easy
-                  Booking
-                </span>
-              </div>
-            </div>
+          {/* SEARCH BAR */}
+          <div className="bg-card p-2 rounded-2xl shadow-xl max-w-3xl">
+            <form
+              onSubmit={handleSearch}
+              className="flex flex-col md:flex-row gap-2"
+            >
+              <div className="flex-1 flex items-center bg-muted rounded-xl px-4 py-3">
+                <Search className="h-5 w-5 mr-3 text-muted-foreground" />
 
-            <div className="flex-1 relative w-full max-w-lg lg:max-w-none">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-white border-8 border-white transform rotate-2 hover:rotate-0 transition-transform duration-500">
-                <img
-                  src={city1}
-                  alt="Student housing hero"
-                  className="w-full h-auto"
+                <Input
+                  type="text"
+                  placeholder="Search city, university, or country..."
+                  className="border-0 bg-transparent shadow-none"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
                 />
               </div>
-              <div className="absolute top-1/4 -left-20 bg-white rounded-2xl p-4 shadow-xl border border-border">
-                <div className="flex items-center gap-3">
-                  <div className="bg-green-100 p-2 rounded-full">
-                    <MapPin className="h-5 w-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">1,200+ Cities</p>
-                    <p className="text-xs text-muted-foreground">
-                      Find worldwide
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute bottom-1/4 -right-20 bg-white rounded-2xl p-4 shadow-xl border border-border">
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    <Building className="h-5 w-5 text-blue-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">50k+ Rooms</p>
-                    <p className="text-xs text-muted-foreground">
-                      Ready to book
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+
+              <Button type="submit" size="lg" className="rounded-xl px-8">
+                Find Housing
+              </Button>
+            </form>
+          </div>
+
+          <div className="mt-6 flex gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <ShieldCheck className="h-4 w-4 text-green-500" />
+              Verified Hosts
+            </span>
+
+            <span className="flex items-center gap-1">
+              <Clock className="h-4 w-4 text-blue-500" />
+              24/7 Support
+            </span>
+
+            <span className="flex items-center gap-1">
+              <HeartHandshake className="h-4 w-4 text-red-500" />
+              Easy Booking
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Popular Cities */}
-      <section className="py-20 bg-muted/30">
+      {/* POPULAR CITIES */}
+      <section className="py-20 bg-muted">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-end mb-10">
-            <div>
-              <h2 className="text-3xl font-bold font-display mb-2">
-                Explore Popular Cities
-              </h2>
-              <p className="text-muted-foreground">
-                Find the best coliving and rental homes across the globe.
-              </p>
-            </div>
-            <Link href="/cities">
-              <Button
-                variant="ghost"
-                className="hidden md:flex font-semibold hover:text-primary"
-              >
-                See all cities <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
+          <h2 className="text-3xl font-bold mb-10">Explore Popular Cities</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {cities.map((city, i) => (
               <Link key={i} href={`/search?city=${city.name.split(",")[0]}`}>
-                <div className="group cursor-pointer relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all">
-                  <div className="aspect-[4/3] w-full relative">
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
-                    <img
-                      src={city.img}
-                      alt={city.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="absolute bottom-0 left-0 w-full p-6 z-20">
-                    <h3 className="text-2xl font-bold text-white mb-2">
-                      {city.name}
-                    </h3>
-                    <div className="flex gap-4 text-white/80 text-sm font-medium">
-                      <span>{city.uni}</span>
-                      <span>{city.price}</span>
-                    </div>
+                <div className="group cursor-pointer rounded-2xl overflow-hidden shadow">
+                  <img
+                    src={city.img}
+                    alt={city.name}
+                    className="w-full h-60 object-cover"
+                  />
+
+                  <div className="p-4 bg-white">
+                    <h3 className="font-bold text-lg">{city.name}</h3>
+
+                    <p className="text-sm text-muted-foreground">{city.uni}</p>
+
+                    <p className="text-sm text-primary">{city.price}</p>
                   </div>
                 </div>
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us */}
-      <section className="py-20 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold font-display mb-4">
-              Why Students Choose Collive?
-            </h2>
-            <p className="text-primary-foreground/80 text-lg">
-              We take the stress out of finding your home away from home.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div className="bg-primary-foreground/10 p-8 rounded-3xl backdrop-blur-sm border border-primary-foreground/20">
-              <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
-                <ShieldCheck className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">100% Verified Places</h3>
-              <p className="text-primary-foreground/80">
-                Every listing is physically checked or verified by our team.
-                What you see is what you get.
-              </p>
-            </div>
-
-            <div className="bg-primary-foreground/10 p-8 rounded-3xl backdrop-blur-sm border border-primary-foreground/20">
-              <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
-                <Clock className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Secure Booking</h3>
-              <p className="text-primary-foreground/80">
-                We hold your first month's rent until 48 hours after you move in
-                to ensure everything is perfect.
-              </p>
-            </div>
-
-            <div className="bg-primary-foreground/10 p-8 rounded-3xl backdrop-blur-sm border border-primary-foreground/20">
-              <div className="bg-secondary text-secondary-foreground w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 transform rotate-3">
-                <HeartHandshake className="h-8 w-8" />
-              </div>
-              <h3 className="text-xl font-bold mb-3">Student Support</h3>
-              <p className="text-primary-foreground/80">
-                Our multi-lingual support team is here to help you 7 days a
-                week, from booking to moving out.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="bg-muted rounded-3xl p-8 md:p-16 text-center max-w-4xl mx-auto relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-secondary/20 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-primary/20 rounded-full blur-3xl"></div>
-
-            <div className="relative z-10">
-              <h2 className="text-4xl md:text-5xl font-bold font-display mb-6">
-                Ready to find your student home?
-              </h2>
-              <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                Join thousands of students who have already found their perfect
-                accommodation with Collive.
-              </p>
-
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const formData = new FormData(e.currentTarget);
-
-                  await fetch("/api/student-lead", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                      name: formData.get("name"),
-                      email: formData.get("email"),
-                      phone: formData.get("phone"),
-                      university: formData.get("university"),
-                      country: formData.get("country"),
-                      message: formData.get("message"),
-                      date: new Date().toISOString(),
-                    }),
-                  });
-
-                  alert(
-                    "Thank you! Our accommodation team will contact you shortly.",
-                  );
-                }}
-              >
-                <h2 className="text-xl font-bold mb-4 text-center">
-                  Find Student Accommodation
-                </h2>
-
-                <input
-                  name="name"
-                  placeholder="Full Name"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="email"
-                  type="email"
-                  placeholder="Email Address"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="phone"
-                  placeholder="Phone (+Country Code)"
-                  required
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="university"
-                  placeholder="University"
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <input
-                  name="country"
-                  placeholder="Country"
-                  className="w-full border p-2 mb-3 rounded"
-                />
-
-                <textarea
-                  name="message"
-                  placeholder="Tell us your accommodation requirements"
-                  className="w-full border p-2 mb-3 rounded"
-                ></textarea>
-
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 text-white p-2 rounded-lg font-semibold"
-                >
-                  Submit
-                </button>
-              </form>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                <Button
-                  size="lg"
-                  className="rounded-xl text-lg font-bold px-10 shadow-lg"
-                  onClick={() => setLocation("/search")}
-                >
-                  Find Your Home
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="rounded-xl text-lg font-bold px-10 bg-white"
-                  onClick={() => setLocation("/dashboard/owner")}
-                >
-                  List Your Property
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
