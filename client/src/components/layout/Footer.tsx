@@ -31,29 +31,29 @@ export function Footer() {
             <h3 className="font-semibold mb-4">For Students</h3>
             <ul className="space-y-2 text-muted-foreground">
               <li><Link href="/search">Find Housing</Link></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">How to Book</a></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">Student Guides</a></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">Help Center</a></li>
+              <li><Link href="/how-to-book">How to Book</Link></li>
+              <li><Link href="/student-guides">Student Guides</Link></li>
+              <li><Link href="/help">Help Center</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold mb-4">For Owners</h3>
             <ul className="space-y-2 text-muted-foreground">
-              <li><Link href="/dashboard/owner">List Your Property</Link></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">Owner Policies</a></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">Pricing</a></li>
-              <li><a href="#" className="opacity-50 cursor-not-allowed">Owner Support</a></li>
+              <li><Link href="/list-property">List Your Property</Link></li>
+              <li><Link href="/owner-policies">Owner Policies</Link></li>
+              <li><Link href="/pricing">Pricing</Link></li>
+              <li><Link href="/owner-support">Owner Support</Link></li>
             </ul>
           </div>
 
         <div>
           <h3 className="font-semibold mb-4">Company</h3>
           <ul className="space-y-2 text-muted-foreground">
-            <li><a href="#" className="opacity-50 cursor-not-allowed">About Us</a></li>
-            <li><a href="#" className="opacity-50 cursor-not-allowed">Careers</a></li>
-            <li><a href="#" className="opacity-50 cursor-not-allowed">Terms of Service</a></li>
-            <li><a href="#" className="opacity-50 cursor-not-allowed">Privacy Policy</a></li>
+            <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/careers">Careers</Link></li>
+            <li><Link href="/terms">Terms of Service</Link></li>
+            <li><Link href="/privacy">Privacy Policy</Link></li>
           </ul>
         </div>
         </div>
