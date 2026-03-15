@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
-import { universities } from "../universities";
+import { universities } from "../../../universities";
 import { api } from "@/lib/api";
 
 import { Button } from "@/components/ui/button";
@@ -172,6 +172,127 @@ export default function Home() {
                 </div>
               </Link>
             ))}
+          </div>
+
+          <div className="mt-12 text-center">
+            <Link href="/cities">
+              <Button variant="outline" size="lg" className="rounded-xl">
+                See More Cities <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* STUDENT LEAD FORM */}
+      <section className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold mb-10 text-center">
+            Get Personalized Housing Recommendations
+          </h2>
+
+          <div className="max-w-2xl mx-auto bg-card p-8 rounded-2xl shadow-lg">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.currentTarget);
+                
+                try {
+                  const response = await fetch("/api/student-lead", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                      name: formData.get("name"),
+                      email: formData.get("email"),
+                      university: formData.get("university"),
+                      city: formData.get("city"),
+                      budget: formData.get("budget"),
+                      moveDate: formData.get("moveDate"),
+                    }),
+                  });
+
+                  if (response.ok) {
+                    alert("Thank you! We'll send recommendations to your email soon.");
+                    (e.target as HTMLFormElement).reset();
+                  }
+                } catch (error) {
+                  console.error("Error submitting form:", error);
+                  alert("Error submitting form. Please try again.");
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-sm font-medium mb-2">Name</label>
+                <Input
+                  type="text"
+                  name="name"
+                  placeholder="Your name"
+                  required
+                  className="rounded-xl"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">Email</label>
+                <Input
+                  type="email"
+                  name="email"
+                  placeholder="your@email.com"
+                  required
+                  className="rounded-xl"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">University</label>
+                  <Input
+                    type="text"
+                    name="university"
+                    placeholder="Your university"
+                    className="rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">City</label>
+                  <Input
+                    type="text"
+                    name="city"
+                    placeholder="City"
+                    className="rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Budget</label>
+                  <Input
+                    type="text"
+                    name="budget"
+                    placeholder="e.g., €400-600"
+                    className="rounded-xl"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">Move Date</label>
+                  <Input
+                    type="date"
+                    name="moveDate"
+                    className="rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <Button type="submit" size="lg" className="w-full rounded-xl">
+                Get Recommendations
+              </Button>
+            </form>
           </div>
         </div>
       </section>
