@@ -5,14 +5,14 @@ export default function OwnerPolicies() {
 
       <p className="text-muted-foreground mb-6">
         Property owners listing homes on Collive Residence must follow our
-        platform guidelines.
+        platform policies.
       </p>
 
       <ul className="list-disc pl-6 space-y-3 text-muted-foreground">
-        <li>All listings must be genuine and accurate.</li>
-        <li>Pricing and availability must be kept up to date.</li>
+        <li>Listings must be accurate and truthful.</li>
+        <li>Photos must represent the actual property.</li>
+        <li>Pricing must be transparent with no hidden fees.</li>
         <li>Owners must respond to student inquiries promptly.</li>
-        <li>Any fraudulent activity will result in account suspension.</li>
       </ul>
     </div>
   );
