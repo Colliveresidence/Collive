@@ -29,13 +29,21 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-6">
-          <Link href="/search" className={`text-sm font-medium transition-colors hover:text-primary ${location === '/search' ? 'text-primary' : 'text-muted-foreground'}`}>
-            Find Housing
-          </Link>
-          <span className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary cursor-pointer">
-            How it works
-          </span>
-        </nav>
+            <Link
+              href="/search"
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                location === "/search" ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Find Housing
+            </Link>
+
+            <Link
+              href="/owner-guide"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary cursor-pointer"
+            >
+              List Your Property
+            </Link>
 
         <div className="flex items-center gap-4">
           {!isLoading && !user ? (
@@ -116,10 +124,11 @@ export function Navbar() {
                   </DropdownMenuItem>
                 </>
               )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+        </DropdownMenuContent>
+        </DropdownMenu>
         </div>
-      </div>
-    </header>
-  );
-}
+        </nav>
+        </div>
+      </header>
+    );
+  }
