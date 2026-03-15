@@ -1,3 +1,5 @@
+"use client";
+import { universities } from "../../../universities";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -289,13 +291,47 @@ export default function Search() {
             </h3>
             <div className="relative mb-4">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search city or university..."
-                className="pl-9 rounded-xl"
-                data-testid="input-search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+              <div className="relative mb-4">
+                <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+
+                <Input
+                  placeholder="Search city or university..."
+                  className="pl-9 rounded-xl"
+                  data-testid="input-search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setSearchQuery(value);
+
+                    const search = value.toLowerCase();
+
+                    // detect city
+                    const cityMatch = CITIES.find(
+                      (c) => c.name.toLowerCase() === search,
+                    );
+
+                    if (cityMatch) {
+                      setSelectedCity(cityMatch);
+                      setLocation(`/search?city=${cityMatch.name}`);
+                      return;
+                    }
+
+                    // detect university
+                    const uniMatch = universities.find(
+                      (u) => u.name.toLowerCase() === search,
+                    );
+
+                    if (uniMatch) {
+                      const slug = uniMatch.name
+                        .toLowerCase()
+                        .replace(/\s+/g, "-");
+
+                      setLocation(`/university/${slug}`);
+                      return;
+                    }
+                  }}
+                />
+              </div>
             </div>
             {selectedCity && (
               <div className="mb-4 flex items-center justify-between gap-2 bg-primary/10 px-3 py-2 rounded-lg">
@@ -564,7 +600,8 @@ export default function Search() {
                     No properties available yet
                   </h3>
                   <p className="text-muted-foreground max-w-md mx-auto">
-                    Listings will appear here once properties are added to the platform.
+                    Listings will appear here once properties are added to the
+                    platform.
                   </p>
                 </div>
               )}
