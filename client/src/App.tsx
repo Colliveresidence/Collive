@@ -20,6 +20,10 @@ import OwnerPolicies from "@/pages/owner-policies";
 import Pricing from "@/pages/pricing";
 import OwnerSupport from "@/pages/owner-support";
 import Privacy from "@/pages/privacy";
+import About from "@/pages/about";
+import Careers from "@/pages/careers";
+import Terms from "@/pages/terms";
+import ListProperty from "@/pages/list-property";
 
 import Cities from "./pages/Cities";
 function Router() {
@@ -33,6 +37,19 @@ function Router() {
       <Route path="/dashboard/owner" component={OwnerDashboard} />
       <Route path="/admin" component={AdminPanel} />
       <Route path="/cities" component={Cities} />
+
+      <Route path="/help" component={Help} />
+      <Route path="/how-to-book" component={HowToBook} />
+      <Route path="/student-guides" component={StudentGuides} />
+      <Route path="/owner-policies" component={OwnerPolicies} />
+      <Route path="/pricing" component={Pricing} />
+      <Route path="/owner-support" component={OwnerSupport} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/about" component={About} />
+      <Route path="/careers" component={Careers} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/list-property" component={ListProperty} />
+
       <Route component={NotFound} />
     </Switch>
   );
