@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import { europeCities } from "../data/europeCities";
+import { useLocation, Link } from "wouter";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,6 @@ import {
   Clock,
   HeartHandshake,
 } from "lucide-react";
-import { useLocation } from "wouter";
 import { api } from "@/lib/api";
 import city1 from "../assets/city-1_1.jpg";
 import city2 from "../assets/city-1_2.jpg";
@@ -69,7 +69,8 @@ export default function Home() {
                 Find Your Home Away From Home
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto lg:mx-0">
-                Discover verified student housing, coliving spaces, and shared apartments in 1,200+ cities worldwide. Book safely with Collive.
+                Discover verified student housing, coliving spaces, and shared
+                apartments in 1,200+ cities worldwide. Book safely with Collive.
               </p>
 
               {/* Search Box */}
@@ -100,13 +101,15 @@ export default function Home() {
 
               <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-sm font-medium text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-4 w-4 text-green-500" /> Verified Hosts
+                  <ShieldCheck className="h-4 w-4 text-green-500" /> Verified
+                  Hosts
                 </span>
                 <span className="flex items-center gap-1">
                   <Clock className="h-4 w-4 text-blue-500" /> 24/7 Support
                 </span>
                 <span className="flex items-center gap-1">
-                  <HeartHandshake className="h-4 w-4 text-red-500" /> Easy Booking
+                  <HeartHandshake className="h-4 w-4 text-red-500" /> Easy
+                  Booking
                 </span>
               </div>
             </div>
@@ -126,7 +129,9 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-sm font-bold">1,200+ Cities</p>
-                    <p className="text-xs text-muted-foreground">Find worldwide</p>
+                    <p className="text-xs text-muted-foreground">
+                      Find worldwide
+                    </p>
                   </div>
                 </div>
               </div>
@@ -137,7 +142,9 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="text-sm font-bold">50k+ Rooms</p>
-                    <p className="text-xs text-muted-foreground">Ready to book</p>
+                    <p className="text-xs text-muted-foreground">
+                      Ready to book
+                    </p>
                   </div>
                 </div>
               </div>
@@ -215,7 +222,8 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold mb-3">100% Verified Places</h3>
               <p className="text-primary-foreground/80">
-                Every listing is physically checked or verified by our team. What you see is what you get.
+                Every listing is physically checked or verified by our team.
+                What you see is what you get.
               </p>
             </div>
 
@@ -225,7 +233,8 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold mb-3">Secure Booking</h3>
               <p className="text-primary-foreground/80">
-                We hold your first month's rent until 48 hours after you move in to ensure everything is perfect.
+                We hold your first month's rent until 48 hours after you move in
+                to ensure everything is perfect.
               </p>
             </div>
 
@@ -235,7 +244,8 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold mb-3">Student Support</h3>
               <p className="text-primary-foreground/80">
-                Our multi-lingual support team is here to help you 7 days a week, from booking to moving out.
+                Our multi-lingual support team is here to help you 7 days a
+                week, from booking to moving out.
               </p>
             </div>
           </div>
@@ -254,7 +264,8 @@ export default function Home() {
                 Ready to find your student home?
               </h2>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-                Join thousands of students who have already found their perfect accommodation with Collive.
+                Join thousands of students who have already found their perfect
+                accommodation with Collive.
               </p>
 
               <form
